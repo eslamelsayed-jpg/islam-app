@@ -1,0 +1,103 @@
+name: build-apk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # the four uploaded files go in their folders here, so nothing is done by hand
+      - name: Place uploaded files in their folders
+        shell: bash
+        run: |
+          set -u
+          miss=0
+          mkdir -p assets/quran lib/widgets
+          put() {
+            src="$1"; dst="$2"
+            if [ -f "$src" ]; then
+              mv -f "$src" "$dst"
+              echo "moved $src -> $dst"
+            elif [ -f "$dst" ]; then
+              echo "already in place: $dst"
+            else
+              echo "::error::missing $src at the repo root and nothing at $dst"
+              miss=1
+            fi
+          }
+          put qcf_v2.json assets/quran/qcf_v2.json
+          put mushaf_page_view.dart lib/widgets/mushaf_page_view.dart
+          put mushaf_page_view_hafs.dart lib/widgets/mushaf_page_view_hafs.dart
+          if [ ! -f pubspec.yaml ]; then
+            echo "::error::pubspec.yaml is missing from the repo root"
+            miss=1
+          fi
+          if [ "$miss" -ne 0 ]; then
+            echo "::error::upload qcf_v2.json, mushaf_page_view.dart, mushaf_page_view_hafs.dart and pubspec.yaml to the repo root, then run this workflow again"
+            exit 1
+          fi
+          ls -la assets/quran/qcf_v2.json lib/widgets/mushaf_page_view.dart lib/widgets/mushaf_page_view_hafs.dart pubspec.yaml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # the 604 QCF V2 page fonts, from the official source (~208 MB), so the APK works offline on a fresh install
+      - name: Download QCF V2 page fonts
+        shell: bash
+        run: |
+          set -u
+          mkdir -p assets/qcf2
+          fetch() {
+            curl -fsSL --retry 3 --retry-delay 2 -o "assets/qcf2/p$1.ttf" \
+              "https://verses.quran.com/fonts/quran/hafs/v2/ttf/p$1.ttf"
+          }
+          for i in $(seq 1 604); do
+            if [ ! -s "assets/qcf2/p$i.ttf" ]; then
+              ( fetch "$i" || true ) &
+            fi
+            if [ $(( i % 24 )) -eq 0 ]; then wait; fi
+          done
+          wait
+          # second pass, one by one, for anything missing or too small
+          for i in $(seq 1 604); do
+            f="assets/qcf2/p$i.ttf"
+            if [ ! -s "$f" ] || [ "$(stat -c%s "$f")" -lt 1000 ]; then
+              rm -f "$f"
+              fetch "$i" || echo "::warning::retry failed for font p$i"
+            fi
+          done
+          n=$(ls assets/qcf2/*.ttf 2>/dev/null | wc -l)
+          small=$(find assets/qcf2 -name '*.ttf' -size -1000c | wc -l)
+          echo "font files: $n, too small: $small"
+          if [ "$n" -ne 604 ] || [ "$small" -ne 0 ]; then
+            echo "::error::expected 604 QCF page fonts in assets/qcf2, found $n (too small: $small)"
+            exit 1
+          fi
+
+      # the project ships without the android/ folder
+      - name: Ensure android platform folder
+        shell: bash
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.eslam --project-name quran_app .
+          fi
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: islam-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
