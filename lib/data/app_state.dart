@@ -18,6 +18,7 @@ class AppState extends ChangeNotifier {
   String reciter = 'ar.alafasy';
   String reciterName = 'مشاري راشد العفاسي';
   int lastPage = 0, streak = 0, khatmahDays = 30, todayCount = 0;
+  double speed = 1.0; // recitation speed: 0.75 / 1 / 1.25 / 1.5 / 2
   String lastDay = '', readPages = '0' * 604;
   List<String> bookmarks = []; // "g|colorIndex|name|date"
   List<int> stars = []; // global verse numbers, oldest first
@@ -38,6 +39,7 @@ class AppState extends ChangeNotifier {
     streak = _p.getInt('streak') ?? 0;
     lastDay = _p.getString('lastDay') ?? '';
     khatmahDays = _p.getInt('kdays') ?? 30;
+    speed = _p.getDouble('speed') ?? 1.0;
     bookmarks = _p.getStringList('bm') ?? [];
     stars = (_p.getStringList('stars') ?? []).map(int.tryParse).whereType<int>().toList();
     try {
@@ -96,6 +98,13 @@ class AppState extends ChangeNotifier {
     todayCount = _todaySet.length;
     _p.setStringList('tp', _todaySet.map((e) => '$e').toList());
     notifyListeners();
+  }
+
+  /// Recitation speed. Persisted, and pushed to the audio engine by the reader.
+  Future<void> setSpeed(double v) async {
+    speed = v;
+    notifyListeners();
+    await _p.setDouble('speed', v);
   }
 
   // ---------- bookmarks ----------

@@ -109,6 +109,17 @@ class AudioController extends ChangeNotifier {
     }
   }
 
+  /// Recitation speed (1.0 = normal). Applied to whatever is playing now and to
+  /// everything loaded afterwards.
+  Future<void> setSpeed(double v) async {
+    try {
+      await player.setSpeed(v);
+    } catch (_) {
+      // the engine rejects a speed before it has a source; the next load re-applies it
+    }
+    notifyListeners();
+  }
+
   void pause() {
     _userPaused = true;
     player.pause();
@@ -219,6 +230,7 @@ class AudioController extends ChangeNotifier {
     if (last != null) return _fail(run);
     await player.setLoopMode(LoopMode.off);
     if (run != _run) return;
+    await player.setSpeed(appState.speed); // the chosen speed survives every new queue
     unawaited(player.play());
   }
 
