@@ -47,7 +47,9 @@ class QuranRepository {
   static final Map<int, int> ayahPage = {};
   static List<Rub> rubs = [];
   static const total = 6236;
-  static const pageCount = 604;
+  // Derived from the drawn edition (qcf_v2.json) at load time; 604 is only the fallback
+  // used before the assets are loaded.
+  static int pageCount = 604;
 
   static Future<void> load() async {
     final q = jsonDecode(await rootBundle.loadString('assets/quran/quran.json'));
@@ -72,6 +74,7 @@ class QuranRepository {
     ayahPage.clear();
     try {
       final qcf = jsonDecode(await rootBundle.loadString('assets/quran/qcf_v2.json')) as List;
+      if (qcf.isNotEmpty) pageCount = qcf.length;
       for (final pg in qcf) {
         for (final r in pg as List) {
           if ((r as List)[0] != 0) continue;

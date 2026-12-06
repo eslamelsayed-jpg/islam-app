@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'quran_repository.dart';
 
@@ -15,9 +16,14 @@ class KhatmaState extends ChangeNotifier {
   int todayCount = 0;
   String lastDay = '';
   String readPages = '0' * 604;
+  int? customPerDay; // pages per day the user set by hand (null = 604 / days)
   int dayStart = 1; // first unread page when today began = start of today's wird
   String dayStartDate = '';
   final Set<int> _todaySet = {};
+  // ── reading log: seconds actually spent on the mushaf, per day, on this device only ──
+  Map<String, int> readSeconds = {}; // 'yyyy-m-d' -> seconds
+  int sessionSeconds = 0; // the last finished session
+  String sessionAt = ''; // 'yyyy-m-d HH:mm' when it ended
 
   static String _today() {
     final n = DateTime.now();
@@ -38,6 +44,7 @@ class KhatmaState extends ChangeNotifier {
       _p.setBool('kh_init', true);
     }
     days = _p.getInt('kh_days') ?? 30;
+    customPerDay = _p.getInt('kh_perDay');
     streak = _p.getInt('kh_streak') ?? 0;
     lastPage = _p.getInt('kh_lastPage') ?? 0;
     lastDay = _p.getString('kh_lastDay') ?? '';
@@ -49,14 +56,65 @@ class KhatmaState extends ChangeNotifier {
       _todaySet.addAll((_p.getStringList('kh_tp') ?? []).map(int.tryParse).whereType<int>());
     }
     todayCount = _todaySet.length;
+    try {
+      final raw = _p.getString('kh_secs');
+      if (raw != null) {
+        readSeconds = (jsonDecode(raw) as Map).map((k, v) => MapEntry(k as String, v as int));
+      }
+    } catch (_) {
+      readSeconds = {};
+    }
+    sessionSeconds = _p.getInt('kh_sessSec') ?? 0;
+    sessionAt = _p.getString('kh_sessAt') ?? '';
     _rollDay();
+  }
+
+  /// Adds time really spent reading the mushaf. Called when the reader screen closes, so
+  /// app-open time and time on other tabs never counts.
+  Future<void> addReadingTime(int seconds) async {
+    if (seconds < 5) return;
+    final key = _today();
+    readSeconds[key] = (readSeconds[key] ?? 0) + seconds;
+    sessionSeconds = seconds;
+    final n = DateTime.now();
+    sessionAt = '$key ${n.hour.toString().padLeft(2, '0')}:${n.minute.toString().padLeft(2, '0')}';
+    await _p.setString('kh_secs', jsonEncode(readSeconds));
+    await _p.setInt('kh_sessSec', sessionSeconds);
+    await _p.setString('kh_sessAt', sessionAt);
+    notifyListeners();
+  }
+
+  int get todayMinutes => ((readSeconds[_today()] ?? 0) / 60).round();
+  int get lastSessionMinutes => (sessionSeconds / 60).round();
+
+  /// Average minutes over the days that have any reading at all.
+  int get avgMinutes {
+    final vals = readSeconds.values.where((v) => v > 0).toList();
+    if (vals.isEmpty) return 0;
+    return (vals.reduce((a, b) => a + b) / vals.length / 60).round();
+  }
+
+  /// The last [n] days, newest first, with a human label and the minutes read.
+  List<(String, int)> recentDays([int n = 7]) {
+    final out = <(String, int)>[];
+    final now = DateTime.now();
+    const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو',
+      'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    for (var i = 0; i < n; i++) {
+      final d = now.subtract(Duration(days: i));
+      final key = '${d.year}-${d.month}-${d.day}';
+      final mins = ((readSeconds[key] ?? 0) / 60).round();
+      final label = i == 0 ? 'النهاردة' : (i == 1 ? 'امبارح' : '${d.day} ${months[d.month - 1]}');
+      out.add((label, mins));
+    }
+    return out;
   }
 
   // ───────────── derived values ─────────────
   int get readCount => readPages.split('').where((c) => c == '1').length;
   double get progress => readCount / QuranRepository.pageCount;
   bool get completed => readCount >= QuranRepository.pageCount;
-  int get perDay => (QuranRepository.pageCount / days).ceil();
+  int get perDay => customPerDay ?? (QuranRepository.pageCount / days).ceil();
   bool isRead(int page) => readPages[page - 1] == '1';
 
   int get firstUnread {
@@ -119,9 +177,21 @@ class KhatmaState extends ChangeNotifier {
     }
   }
 
+  /// The user set the pages per day directly; the day count follows from it.
+  Future<void> setPagesPerDay(int v) async {
+    final n = v.clamp(1, QuranRepository.pageCount);
+    customPerDay = n;
+    days = (QuranRepository.pageCount / n).ceil();
+    await _p.setInt('kh_perDay', n);
+    await _p.setInt('kh_days', days);
+    notifyListeners();
+  }
+
   void setDays(int v) {
     days = v;
     _p.setInt('kh_days', v);
+    customPerDay = null;
+    _p.remove('kh_perDay');
     notifyListeners();
   }
 
