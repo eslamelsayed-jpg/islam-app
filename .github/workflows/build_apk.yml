@@ -69,7 +69,6 @@ jobs:
             if [ $(( i % 24 )) -eq 0 ]; then wait; fi
           done
           wait
-          # second pass, one by one, for anything missing or too small
           for i in $(seq 1 604); do
             f="assets/qcf2/p$i.ttf"
             if [ ! -s "$f" ] || [ "$(stat -c%s "$f")" -lt 1000 ]; then
@@ -93,11 +92,42 @@ jobs:
             flutter create --platforms=android --org com.eslam --project-name quran_app .
           fi
 
+      # release builds need INTERNET for the recitation audio
+      - name: Inject INTERNET permission
+        shell: bash
+        run: |
+          m=android/app/src/main/AndroidManifest.xml
+          if ! grep -q 'android.permission.INTERNET' "$m"; then
+            awk '{print} /<manifest/ && !done {print "    <uses-permission android:name=\"android.permission.INTERNET\"/>"; done=1}' "$m" > "$m.new"
+            mv "$m.new" "$m"
+          fi
+          grep -n 'INTERNET' "$m"
+
       - run: flutter pub get
+
+      # icons never block the build: if the generator fails, the app still builds with the default icon
+      - name: App icons (non-fatal)
+        continue-on-error: true
+        shell: bash
+        run: |
+          if grep -q 'flutter_launcher_icons' pubspec.yaml; then
+            dart run flutter_launcher_icons || echo "::warning::launcher icons failed, continuing with the default icon"
+          else
+            echo "no flutter_launcher_icons in pubspec, skipping"
+          fi
+
       - run: flutter analyze --no-fatal-infos
       - run: flutter build apk --release
+
+      - name: Check the APK exists
+        shell: bash
+        run: |
+          f=build/app/outputs/flutter-apk/app-release.apk
+          ls -la "$f"
+          echo "apk bytes: $(stat -c%s "$f")"
 
       - uses: actions/upload-artifact@v4
         with:
           name: islam-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
