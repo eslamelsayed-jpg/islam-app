@@ -11,6 +11,7 @@ import 'khatma_tab.dart';
 import 'reader_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
+import 'waqf_screen.dart';
 
 /// Opens the Mushaf in normal (Surah / Search / Bookmarks) mode on the ROOT navigator,
 /// so the reader is a full-screen route independent of every tab's own history.
@@ -150,6 +151,12 @@ class _SurahList extends StatelessWidget {
           title: const Text('الأذكار'),
           subtitle: const Text('الصباح · المساء · النوم · بعد الصلاة'),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AzkarScreen())),
+        ),
+        ListTile(
+          leading: const Icon(Icons.book_outlined),
+          title: const Text('علامات الوقف والتجويد'),
+          subtitle: const Text('معاني علامات الوقف وعلامات الضبط في مصحف المدينة، بمصدر لكل علامة'),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WaqfScreen())),
         ),
         ListTile(
           leading: const Icon(Icons.calendar_month_outlined),

@@ -299,6 +299,30 @@ class _ReaderScreenState extends State<ReaderScreen> {
             title: Text('${widget.session.titlePrefix}صفحة ${arabicNum(_page)}', style: const TextStyle(fontSize: 17)),
             centerTitle: true,
             actions: [
+              PopupMenuButton<double>(
+                tooltip: 'سرعة التلاوة',
+                initialValue: appState.speed,
+                onSelected: (v) async {
+                  await appState.setSpeed(v);
+                  await ac.setSpeed(v);
+                  if (mounted) setState(() {});
+                },
+                itemBuilder: (_) => [
+                  for (final v in const [0.75, 1.0, 1.25, 1.5, 2.0])
+                    PopupMenuItem(
+                      value: v,
+                      child: Text('${v == 1.0 ? 'عادي' : v.toString()}×',
+                          style: TextStyle(fontWeight: appState.speed == v ? FontWeight.w700 : FontWeight.w400)),
+                    ),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Center(
+                    child: Text(appState.speed == 1.0 ? '١×' : '${appState.speed}×',
+                        style: const TextStyle(fontSize: 14)),
+                  ),
+                ),
+              ),
               IconButton(
                 icon: const Icon(Icons.search),
                 tooltip: 'بحث',
