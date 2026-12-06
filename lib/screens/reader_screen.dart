@@ -29,6 +29,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   late int _page = widget.page;
   int? playingG;
   bool _chrome = false; // the icon toolbar is hidden until the page is tapped
+  final Stopwatch _reading = Stopwatch(); // real time on the mushaf, for the Khatma log
   final ac = AudioController.I;
   int? _lastG;
 
@@ -38,6 +39,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     WakelockPlus.enable(); // keep the screen on while reading
     widget.session.visit(_page);
     ac.addListener(_onAudio);
+    _reading.start();
   }
 
   @override
@@ -45,6 +47,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     WakelockPlus.disable();
     ac.removeListener(_onAudio);
     ac.stop();
+    _reading.stop();
+    khatmaState.addReadingTime(_reading.elapsed.inSeconds); // only the time spent here counts
     _pc.dispose();
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.session.exit());
     super.dispose();

@@ -47,6 +47,94 @@ class KhatmaTab extends StatelessWidget {
               child: Text('الختمة والورد اليومي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             ),
 
+            // ── مدة الختمة والصفحات في اليوم: أول حاجة في التاب، ومؤثرة فورًا ──
+            Card(
+              elevation: 0,
+              color: cs.surfaceContainerHighest.withOpacity(.35),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const Text('مدة الختمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 6, children: [
+                    for (final d in [7, 15, 30, 60, 90])
+                      ChoiceChip(
+                        label: Text('${arabicNum(d)} يوم'),
+                        selected: k.customPerDay == null && k.days == d,
+                        onSelected: (_) => k.setDays(d),
+                      ),
+                    ActionChip(
+                      avatar: const Icon(Icons.edit_calendar, size: 18),
+                      label: Text(k.customPerDay != null ? '${arabicNum(k.days)} يوم' : 'أيام مخصصة'),
+                      onPressed: () async {
+                        final ctl = TextEditingController(text: '${k.days}');
+                        final v = await showDialog<int>(
+                          context: ctx,
+                          builder: (dctx) => AlertDialog(
+                            title: const Text('عدد أيام الختمة'),
+                            content: TextField(
+                              controller: ctl,
+                              keyboardType: TextInputType.number,
+                              autofocus: true,
+                              decoration: const InputDecoration(
+                                labelText: 'أي عدد أيام من ١ إلى ١٢٠٠',
+                                helperText: 'الصفحات في اليوم = ٦٠٤ ÷ الأيام، مقرّبة لأعلى',
+                              ),
+                            ),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('إلغاء')),
+                              FilledButton(
+                                onPressed: () {
+                                  final n = int.tryParse(ctl.text.trim());
+                                  Navigator.pop(dctx, (n == null || n < 1 || n > 1200) ? null : n);
+                                },
+                                child: const Text('حفظ'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (v != null) k.setDays(v);
+                      },
+                    ),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    const Text('صفحات في اليوم', style: TextStyle(fontSize: 14)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        key: ValueKey('perday-${k.perDay}'),
+                        initialValue: '${k.perDay}',
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          border: OutlineInputBorder(),
+                          helperText: 'اتكتبها بنفسك',
+                          helperMaxLines: 2,
+                        ),
+                        onFieldSubmitted: (v) {
+                          final n = int.tryParse(v.trim());
+                          if (n != null) k.setPagesPerDay(n);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(
+                      onPressed: () => k.setPagesPerDay(k.perDay),
+                      child: const Text('تطبيق'),
+                    ),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${arabicNum(k.days)} يوم · ${arabicNum(k.perDay)} صفحة في اليوم · الختم المتوقع ${arabicNum(k.expectedFinish.day)}/${arabicNum(k.expectedFinish.month)}',
+                    style: TextStyle(fontSize: 13, color: cs.onSurface.withOpacity(.8)),
+                  ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 12),
+
             // ── overall progress ring ──
             Card(
               elevation: 0,
@@ -164,14 +252,62 @@ class KhatmaTab extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 8),
-            const Text('مدة الختمة'),
-            const SizedBox(height: 6),
-            Wrap(spacing: 8, children: [
-              for (final d in [7, 15, 30, 60, 90])
-                ChoiceChip(label: Text('${arabicNum(d)} يوم'), selected: k.days == d, onSelected: (_) => k.setDays(d)),
-            ]),
             const SizedBox(height: 14),
+            // ── سجل القراءة: الوقت الفعلي على المصحف، محفوظ على الجهاز فقط ──
+            Card(
+              elevation: 0,
+              color: cs.surfaceContainerHighest.withOpacity(.35),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    const Icon(Icons.local_fire_department, color: kGold, size: 20),
+                    const SizedBox(width: 8),
+                    Text('سجل القراءة', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    Text('${arabicNum(k.streak)} يوم متتابع',
+                        style: TextStyle(fontSize: 13, color: cs.onSurface.withOpacity(.75))),
+                  ]),
+                  const SizedBox(height: 10),
+                  for (final (label, mins) in k.recentDays(7))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(children: [
+                        SizedBox(width: 92, child: Text(label, style: const TextStyle(fontSize: 13.5))),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: k.recentDays(7).map((e) => e.$2).fold<int>(1, (a, b) => a > b ? a : b) == 0
+                                  ? 0
+                                  : mins / k.recentDays(7).map((e) => e.$2).fold<int>(1, (a, b) => a > b ? a : b),
+                              minHeight: 6,
+                              color: kGold,
+                              backgroundColor: cs.onSurface.withOpacity(.08),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          width: 62,
+                          child: Text(mins == 0 ? '—' : '${arabicNum(mins)} دقيقة',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(fontSize: 12.5, color: cs.onSurface.withOpacity(.8))),
+                        ),
+                      ]),
+                    ),
+                  const Divider(height: 18),
+                  Text(
+                    'آخر جلسة: ${k.sessionAt.isEmpty ? '—' : k.sessionAt} · ${arabicNum(k.lastSessionMinutes)} دقيقة',
+                    style: TextStyle(fontSize: 12.5, color: cs.onSurface.withOpacity(.72)),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('المتوسط اليومي: ${arabicNum(k.avgMinutes)} دقيقة',
+                      style: TextStyle(fontSize: 12.5, color: cs.onSurface.withOpacity(.72))),
+                ]),
+              ),
+            ),
+
             TextButton.icon(onPressed: () => _confirmReset(ctx), icon: const Icon(Icons.restart_alt), label: const Text('بدء ختمة جديدة')),
             Text(
               'تُحتسب الصفحة كمقروءة بعد البقاء عليها بضع ثوانٍ، وذلك فقط عند القراءة من هذا التبويب. التصفّح من تبويب السور لا يغيّر الختمة.',
