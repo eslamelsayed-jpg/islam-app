@@ -42,6 +42,15 @@ jobs:
           fi
           ls -la assets/quran/qcf_v2.json lib/widgets/mushaf_page_view.dart lib/widgets/mushaf_page_view_hafs.dart pubspec.yaml
 
+      # the data file must be the verified edition, not the old one still sitting in assets/quran
+      - name: Verify the Quran page data and the page view
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c 'import json,sys; D=json.load(open(sys.argv[1])); W=[x for p in D for r in p if r[0]==0 for x in r[1]]; bad=[]; bad += ([] if len(D)==604 else ["pages=%d"%len(D)]); bad += ([] if len(W)==83665 else ["words=%d"%len(W)]); bad += ([] if all(len(x)==4 for x in W) else ["a word has no font-page field"]); bad += ([] if all(x[3]==i for i,p in enumerate(D,1) for r in p if r[0]==0 for x in r[1]) else ["words drawn with another page font"]); bad += ([] if {len(p) for p in D}<={8,15} else ["bad row counts"]); print("::error::qcf_v2.json is NOT the verified edition: "+"; ".join(bad) if bad else "qcf_v2.json OK: 604 pages, 83665 words, 0 words on the wrong font page"); sys.exit(1 if bad else 0)' assets/quran/qcf_v2.json
+          grep -q "assets/qcf2/p" lib/widgets/mushaf_page_view.dart || { echo '::error::lib/widgets/mushaf_page_view.dart is not the QCF page view (no bundled-font loader found)'; exit 1; }
+          grep -q "surah_frame.png" lib/widgets/mushaf_page_view.dart || { echo '::error::gold surah banner is missing from the page view'; exit 1; }
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
