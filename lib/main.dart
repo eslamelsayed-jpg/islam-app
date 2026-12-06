@@ -4,6 +4,7 @@ import 'data/app_state.dart';
 import 'data/audio_store.dart';
 import 'data/khatma_state.dart';
 import 'data/quran_repository.dart';
+import 'data/reminders.dart';
 import 'screens/splash_screen.dart';
 
 final appState = AppState();
@@ -12,6 +13,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await appState.init();
   await khatmaState.init(); // after appState: migrates the old khatma progress once
+  await Reminders.I.init(); // re-applies the saved daily reminders to the system
   try {
     await AudioStore.I.init();
   } catch (_) {}

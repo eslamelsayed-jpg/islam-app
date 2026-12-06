@@ -5,6 +5,7 @@ import '../main.dart';
 import '../data/reciters.dart';
 import '../widgets/logo_mark.dart';
 import 'downloads_screen.dart';
+import 'reminders_screen.dart';
 import 'reciters_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -25,6 +26,13 @@ class SettingsScreen extends StatelessWidget {
           SwitchListTile(title: const Text('الوضع الداكن'), value: appState.dark, onChanged: appState.setDark),
           SwitchListTile(title: const Text('تمرير الصفحات عمودياً'), subtitle: const Text('بدلاً من التقليب الأفقي'),
               value: appState.readVertical, onChanged: appState.setVertical),
+          ListTile(
+            leading: const Icon(Icons.notifications_active_outlined),
+            title: const Text('التذكيرات'),
+            subtitle: const Text('تذكير الورد وأذكار اليوم'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RemindersScreen())),
+          ),
           ListTile(
             leading: const Icon(Icons.record_voice_over_outlined),
             title: const Text('القارئ'),
