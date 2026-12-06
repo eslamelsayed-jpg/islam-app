@@ -65,7 +65,25 @@ class QuranRepository {
           for (final r in p['l'] as List) _parseRow(r as List),
         ])
     ];
+    // The page that the reader DRAWS is the QCF V2 font page of each word, not the
+    // mushaf.json page: the two editions put 56 verses on a different page. Following the
+    // audio by the mushaf.json page turned the page before the verse you could hear had
+    // finished, so the map is taken from the drawn data first and mushaf.json only fills gaps.
     ayahPage.clear();
+    try {
+      final qcf = jsonDecode(await rootBundle.loadString('assets/quran/qcf_v2.json')) as List;
+      for (final pg in qcf) {
+        for (final r in pg as List) {
+          if ((r as List)[0] != 0) continue;
+          for (final w in r[1] as List) {
+            final wp = (w as List)[3] as int;
+            ayahPage.putIfAbsent(w[1] as int, () => wp);
+          }
+        }
+      }
+    } catch (_) {
+      ayahPage.clear();
+    }
     for (final p in pages) {
       for (final r in p.rows) {
         for (final w in r.words) { ayahPage.putIfAbsent(w.g, () => p.p); }
