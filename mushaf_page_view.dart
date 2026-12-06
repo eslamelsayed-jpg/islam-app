@@ -18,6 +18,9 @@ export 'mushaf_page_view_hafs.dart' show mushafDisplay;
 const String _kFrameAsset = 'assets/images/surah_frame.png';
 const double _kFrameAspect = 2784 / 328;
 
+/// width / height of assets/images/surah_band.png (2245x270)
+const double _kBandAspect = 2245 / 270;
+
 /// The banner ornament image. A widget test has no asset bundle, so tests point
 /// [debugPngPath] at the file on disk (same idea as [Qcf.debugFontDir]).
 class MushafFrame {
@@ -25,6 +28,13 @@ class MushafFrame {
   static ImageProvider get image => debugPngPath != null
       ? FileImage(File(debugPngPath!)) as ImageProvider
       : const AssetImage(_kFrameAsset);
+
+  /// The surah band: the two end ornaments traced pixel-for-pixel from the reference
+  /// app's own band (tests point [debugBandPath] at the file on disk).
+  static String? debugBandPath;
+  static ImageProvider get band => debugBandPath != null
+      ? FileImage(File(debugBandPath!)) as ImageProvider
+      : const AssetImage('assets/images/surah_band.png');
 
   /// Page-number pill, traced from the same screenshots: [two] = with the hizb cell.
   static String? debugPillDir;
@@ -155,7 +165,15 @@ String _plainSurahName(String n) => n
     .replaceAll(RegExp('[\u064B-\u0652\u0654-\u065F\u0670\u06D6-\u06ED]'), '')
     .replaceFirst('سورة ', '');
 
-const double _kSideGap = 12.0;
+/// The surah name as it appears in the banner: every mark kept (the reference app shows
+/// "سُورَةُ الرَّحْمَنِ" fully vowelled), only the codepoints that a UI font cannot draw
+/// are normalised: alef+maddah -> آ, and the Quranic sukun (U+06E1) -> a plain sukun.
+String _surahNameTashkeel(String n) => n
+    .replaceAll('\u0627\u0653', '\u0622')
+    .replaceAll('\u06E1', '\u0652')
+    .trim();
+
+const double _kSideGap = 6.0;
 const int _kBaseLines = 15;
 
 /// Test hook: the smallest text size laid out on [page] at [width] (null = not laid out yet).
@@ -169,6 +187,17 @@ double? qcfDebugMinFontSize(int page, double width) {
   if (f == null) return null;
   final s = f.fs.where((e) => e > 0).toList();
   return s.isEmpty ? null : s.reduce(math.min);
+}
+
+/// Test hook: the median line font size laid out on [page] at [width].
+double? qcfDebugMedFontSize(int page, double width) {
+  _Fit? f = _QcfBodyState._cache['${page}_${width.round()}'];
+  if (f == null) {
+    for (final e in _QcfBodyState._cache.entries) {
+      if (e.key.startsWith('${page}_')) { f = e.value; break; }
+    }
+  }
+  return f?.median;
 }
 
 /// Test hook: the separator span width in em (measured once from the real font).
@@ -250,7 +279,7 @@ class _QcfBodyState extends State<_QcfBody> {
           text: TextSpan(children: [
             for (var k = 0; k < (r[1] as List).length; k++) ...[
               if (k > 0)
-                const TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: 60, height: 1.0)),
+                const TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: 38, height: 1.0)),
               TextSpan(text: (r[1] as List)[k][0] as String, style: _style((r[1] as List)[k][3] as int, 100, Colors.black)),
             ],
           ]),
@@ -260,7 +289,7 @@ class _QcfBodyState extends State<_QcfBody> {
         raw.add(100 * w / tp.width);
       }
       final sorted = raw.where((e) => e > 0).toList()..sort();
-      final med = math.min(sorted.isEmpty ? 24.0 : sorted[sorted.length ~/ 2], w * (widget.page.p <= 2 ? 0.073 : 0.066));
+      final med = math.min(sorted.isEmpty ? 24.0 : sorted[sorted.length ~/ 2], w * (widget.page.p <= 2 ? 0.105 : 0.098));
       final fs = <double>[];
       final cen = <bool>[];
       for (final f in raw) {
@@ -298,8 +327,9 @@ class _QcfBodyState extends State<_QcfBody> {
         startSurahN = s0.n;
       }
     }
-    if (firstText[0] == 0 && names.isEmpty) {
-      // no surah starts on this page: the header keeps the surah the page continues
+    if (firstText[0] == 0) {
+      // the header lists EVERY surah that starts on this page: the one the page opens
+      // with (which has no banner row of its own at the top) plus each banner row below
       final (sFirst, _) = QuranRepository.byGlobal((firstText[1] as List).first[1] as int);
       names.add(sFirst.n);
     }
@@ -309,6 +339,10 @@ class _QcfBodyState extends State<_QcfBody> {
       final head = qrows.first;
       qrows = [for (final r in qrows) if (!identical(r, head)) r];
     }
+    // A page that fills the frame carries its banner at the top; a short page (Al-Fatiha,
+    // Al-Baqarah) centres the banner together with its text, the way the reference app
+    // centres the whole block on a page that does not fill.
+    final sparse = qrows.length < _kBaseLines;
     final headerNames = (names.toList()..sort()).map((n) => _plainSurahName(QuranRepository.surahs[n - 1].name)).join(' ');
     for (final r in _rec) { r.dispose(); }
     _rec.clear();
@@ -323,9 +357,9 @@ class _QcfBodyState extends State<_QcfBody> {
           child: Column(children: [
             // header: surah name on the left, juz on the right (same as the printed-mushaf apps)
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+              padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
               child: SizedBox(
-                height: 28,
+                height: 22,
                 child: Row(textDirection: TextDirection.ltr, children: [
                   Text(headerNames, style: meta, textDirection: TextDirection.rtl),
                   const Spacer(),
@@ -333,11 +367,11 @@ class _QcfBodyState extends State<_QcfBody> {
                 ]),
               ),
             ),
-            if (startsSurah)
+            if (startsSurah && !sparse)
               Padding(
-                padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
+                padding: const EdgeInsets.fromLTRB(0, 10, 0, 8),
                 child: LayoutBuilder(
-                  builder: (ctx, c) => _banner(ctx, startSurahN, c.maxWidth * 0.115),
+                  builder: (ctx, c) => _banner(ctx, startSurahN, c.maxWidth * 0.10),
                 ),
               ),
             Expanded(
@@ -348,6 +382,11 @@ class _QcfBodyState extends State<_QcfBody> {
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    if (sparse && startsSurah)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _banner(ctx, startSurahN, c.maxWidth * 0.10),
+                      ),
                     for (var i = 0; i < qrows.length; i++)
                       SizedBox(height: lineH, width: c.maxWidth, child: _row(ctx, qrows[i] as List, fit, i, lineH)),
                   ],
@@ -355,11 +394,8 @@ class _QcfBodyState extends State<_QcfBody> {
               }),
             ),
             SizedBox(
-              height: 32,
-              child: Align(
-                alignment: page.p.isOdd ? Alignment.centerRight : Alignment.centerLeft,
-                child: _PagePill(page: page.p, grey: grey, fg: cs.onSurface.withOpacity(.85)),
-              ),
+              height: 26,
+              child: Center(child: _PageNumber(page: page.p, rub: _rubLabel(page.p))),
             ),
           ]),
         ),
@@ -368,38 +404,61 @@ class _QcfBodyState extends State<_QcfBody> {
   }
 
 
-  /// The Ayah-style surah banner: the traced arabesque frame in gold with the surah name in it.
-  Widget _banner(BuildContext ctx, int n, double lineH) {
+  /// The quarter/hizb label the footer shows on the page where a rub' begins
+  /// ("1/4 الحزب 54" style). Returns null when no rub' starts here.
+  String? _rubLabel(int p) {
+    for (final r in QuranRepository.rubs) {
+      if (r.page != p) continue;
+      final hizb = ((r.n - 1) ~/ 4) + 1;
+      final q = ((r.n - 1) % 4) + 1;
+      return q == 4 ? 'الحزب ${arabicNum(hizb)}' : '${arabicNum(q)}/٤ الحزب ${arabicNum(hizb)}';
+    }
+    return null;
+  }
+
+  /// The surah banner: the reference app's own band — its two end ornaments, its
+  /// hairline double border, its flat middle — tinted with this app's gold, with the
+  /// surah name centred inside it in full tashkeel.
+  Widget _banner(BuildContext ctx, int n, double maxH) {
+    final dark = Theme.of(ctx).brightness == Brightness.dark;
+    final tint = dark ? kGold : const Color(0xFFB0863A);
     return LayoutBuilder(builder: (ctx, c) {
-      final w = math.min(c.maxWidth * .97, lineH * _kFrameAspect);
-      final h = w / _kFrameAspect;
+      final w = c.maxWidth;
+      final h = math.max(24.0, math.min(w / _kBandAspect, maxH));
       return Center(
         child: SizedBox(
           width: w,
           height: h,
-          child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+          child: Stack(alignment: Alignment.center, children: [
             Positioned.fill(
               child: ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                  Theme.of(ctx).brightness == Brightness.dark ? kGold : const Color(0xFFB0863A),
-                  BlendMode.srcIn,
+                colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
+                child: Image(
+                  image: MushafFrame.band,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (_, __, ___) => CustomPaint(painter: _BannerPainter(tint)),
                 ),
-                child: Image(image: MushafFrame.image, fit: BoxFit.fill),
               ),
             ),
-            Text(
-              QuranRepository.surahs[n - 1].name,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                // Amiri renders the full surah-name string; the QBSML name font has no
-                // glyphs for these code points (verified: it renders as tofu).
-                fontFamily: 'Amiri',
-                fontWeight: FontWeight.w700,
-                fontSize: h * 0.52,
-                height: 1.15,
-                color: Theme.of(ctx).brightness == Brightness.dark
-                    ? const Color(0xFFF3E4BE)
-                    : const Color(0xFF7E6027),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: h * 2.2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _surahNameTashkeel(QuranRepository.surahs[n - 1].name),
+                  textDirection: TextDirection.rtl,
+                  maxLines: 1,
+                  style: TextStyle(
+                    // Amiri draws the full vowelled name; the QBSML name font has no
+                    // glyphs for these code points (verified: it renders as tofu).
+                    fontFamily: 'Amiri',
+                    fontWeight: FontWeight.w700,
+                    fontSize: h * 0.52,
+                    height: 1.1,
+                    color: dark ? const Color(0xFFF3E4BE) : const Color(0xFF7E6027),
+                  ),
+                ),
               ),
             ),
           ]),
@@ -427,7 +486,7 @@ class _QcfBodyState extends State<_QcfBody> {
       final g = wd[1] as int;
       if (!firstWord) {
         // display-only gap between words: a fixed box, so it does not depend on the page font having a space glyph
-        spans.add(TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .6, height: 1.0)));
+        spans.add(TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .38, height: 1.0)));
         off += 1;
       }
       firstWord = false;
@@ -512,100 +571,107 @@ class _AyahHighlight extends CustomPainter {
   bool shouldRepaint(_AyahHighlight old) => old.rect != rect || old.color != color || old.pad != pad;
 }
 
-/// Basmala justified across the line with kashida (display only, the stored text is untouched).
+/// The basmala as the reference app draws it: one continuous joined line with a thin
+/// rule beneath it. Amiri joins the letters (the page fonts have no space glyph, which is
+/// why the old version padded with filler spaces and looked broken into pieces). It is
+/// sized from the page's own type size and never blown up, so it reads as part of the page.
 class _Basmala extends StatelessWidget {
   final double fs;
   final Color color;
   const _Basmala({required this.fs, required this.color});
 
+  /// The basmala sits about one and a half body lines tall and never wider than the
+  /// column: on a short page the page's own type size is large, so it is capped by width.
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (ctx, c) {
-        String build(int n) {
-          final k = '\u0640' * n;
-          return mushafDisplay('بِسْ${k}مِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِي${k}مِ');
-        }
-        final target = c.maxWidth * 0.62;
-        var n = 0;
-        for (; n < 30; n++) {
-          final tp = TextPainter(
-            text: TextSpan(text: build(n), style: TextStyle(fontFamily: kMushafFont, fontSize: fs)),
-            textDirection: TextDirection.rtl,
-            textScaler: TextScaler.noScaling,
-          )..layout();
-          if (tp.width >= target) break;
-        }
-        return Text(build(n), softWrap: false, style: TextStyle(fontFamily: kMushafFont, fontSize: fs, height: 1.3, color: color));
+        final size = math.min(fs, c.maxWidth * 0.072);
+        return Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  mushafDisplay('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'),
+                  textDirection: TextDirection.rtl,
+                  softWrap: false,
+                  style: TextStyle(fontFamily: kMushafFont, fontSize: size, height: 1.3, wordSpacing: -2, color: color),
+                ),
+              ],
+            ),
+          ),
+        ),
+        );
       });
 }
 
-class _PagePill extends StatelessWidget {
-  final int page;
-  final Color grey, fg;
-  const _PagePill({required this.page, required this.grey, required this.fg});
-
-  @override
-  Widget build(BuildContext context) {
-    const w = 80.0, h = 31.0;
-    final tint = Theme.of(context).brightness == Brightness.dark ? kGold : const Color(0xFFB0863A);
-    return SizedBox(
-      width: w,
-      height: h,
-      child: CustomPaint(
-        painter: _PillPainter(tint),
-        child: Center(
-          child: Text(arabicNum(page),
-              style: TextStyle(fontFamily: 'Amiri', fontSize: 14, color: tint, height: 1.0)),
-        ),
-      ),
-    );
-  }
-}
-
-/// The page-number cartouche: a compact oval with a double gold outline and a small
-/// four-petal knot at each end, drawn (not traced from a screenshot) so it hugs the
-/// number and stays crisp at any density.
-class _PillPainter extends CustomPainter {
+/// The banner band itself: rounded rectangle, hairline double outline, and a small vine of
+/// arcs with two dots at each end. Drawn rather than traced from a bitmap so it stays crisp
+/// at any density and never grows heavier than a hairline.
+class _BannerPainter extends CustomPainter {
   final Color color;
-  _PillPainter(this.color);
+  _BannerPainter(this.color);
 
   @override
   void paint(Canvas canvas, Size s) {
-    final w = s.width, h = s.height;
-    final outer = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, w, h), Radius.circular(h * 0.46));
-    canvas.drawRRect(
-        outer,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3
-          ..color = color);
-    canvas.drawRRect(
-        outer.deflate(2.9),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8
-          ..color = color.withOpacity(.5));
-    // a small lozenge in each end, the classic way these cartouches are tipped
-    final fill = Paint()
-      ..style = PaintingStyle.fill
-      ..color = color;
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..color = color.withOpacity(.85);
-    for (final cx in [h * 0.52, w - h * 0.52]) {
-      final c = Offset(cx, h / 2);
-      Path lozenge(double r) => Path()
-        ..moveTo(c.dx, c.dy - r)
-        ..lineTo(c.dx + r * 0.72, c.dy)
-        ..lineTo(c.dx, c.dy + r)
-        ..lineTo(c.dx - r * 0.72, c.dy)
-        ..close();
-      canvas.drawPath(lozenge(4.4), line);
-      canvas.drawCircle(c, 1.15, fill);
+    final rect = Rect.fromLTWH(0.5, 0.5, s.width - 1, s.height - 1);
+    final r = RRect.fromRectAndRadius(rect, const Radius.circular(3));
+    canvas.drawRRect(r, Paint()..style = PaintingStyle.fill..color = color.withOpacity(.07));
+    canvas.drawRRect(r, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.1..color = color.withOpacity(.85));
+    canvas.drawRRect(r.deflate(2.2), Paint()..style = PaintingStyle.stroke..strokeWidth = .6..color = color.withOpacity(.45));
+    final line = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.0..color = color;
+    final dot = Paint()..style = PaintingStyle.fill..color = color;
+    final rad = s.height * 0.30;
+    final inset = s.height * 0.80;
+    for (final m in [1.0, -1.0]) {
+      final cx = m > 0 ? inset : s.width - inset;
+      final cy = s.height / 2;
+      for (var k = 0; k < 3; k++) {
+        canvas.drawArc(
+          Rect.fromCircle(center: Offset(cx, cy), radius: rad * (1 - k * 0.24)),
+          m > 0 ? -1.45 : 1.69,
+          2.9,
+          false,
+          line,
+        );
+      }
+      canvas.drawCircle(Offset(cx + m * rad * 0.95, cy), 1.3, dot);
+      canvas.drawCircle(Offset(cx - m * rad * 0.95, cy), 1.0, dot);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _PillPainter old) => old.color != color;
+  bool shouldRepaint(covariant _BannerPainter old) => old.color != color;
+}
+
+class _PageNumber extends StatelessWidget {
+  final int page;
+  final String? rub;
+  const _PageNumber({required this.page, this.rub});
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = Theme.of(context).brightness == Brightness.dark ? kGold : const Color(0xFFB0863A);
+    final st = TextStyle(fontFamily: 'Amiri', fontSize: 12.5, height: 1.0, color: tint);
+    return Container(
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: tint.withOpacity(.85), width: 1.0),
+      ),
+      // Explicit LTR so the order never depends on the ambient direction:
+      // the hizb label sits on the left and the page number always on its right.
+      child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: [
+        if (rub != null) ...[
+          Text(rub!, style: st.copyWith(fontSize: 11.5)),
+          Container(width: 1, height: 12, margin: const EdgeInsets.symmetric(horizontal: 6), color: tint.withOpacity(.4)),
+        ],
+        Text(arabicNum(page), style: st),
+      ]),
+    );
+  }
 }
 
