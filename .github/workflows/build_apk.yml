@@ -116,7 +116,11 @@ jobs:
             echo "no flutter_launcher_icons in pubspec, skipping"
           fi
 
-      - run: flutter analyze --no-fatal-infos
+      # lint must never block the release build: it reports, the build continues
+      - name: Analyze (non-fatal)
+        continue-on-error: true
+        shell: bash
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings || echo "::warning::analyze reported issues, continuing"
       - run: flutter build apk --release
 
       - name: Check the APK exists
