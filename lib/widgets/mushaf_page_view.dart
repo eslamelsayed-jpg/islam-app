@@ -56,6 +56,11 @@ class Qcf {
 
   static Future<Uint8List> _bytes(int fp) async {
     if (debugFontDir != null) return File('$debugFontDir/p$fp.ttf').readAsBytes();
+    // Primary source: the font ships inside the app, so every page renders QCF with no network at all.
+    try {
+      final b = await rootBundle.load('assets/qcf2/p$fp.ttf');
+      if (b.lengthInBytes > 1000) return b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes);
+    } catch (_) {}
     final dir = Directory('${(await getApplicationSupportDirectory()).path}/qcf2');
     final f = File('${dir.path}/p$fp.ttf');
     if (await f.exists() && await f.length() > 1000) return f.readAsBytes();
@@ -138,6 +143,28 @@ String _plainSurahName(String n) =>
 
 const double _kSideGap = 12.0;
 const int _kBaseLines = 15;
+
+/// Test hook: the smallest text size laid out on [page] at [width] (null = not laid out yet).
+double? qcfDebugMinFontSize(int page, double width) {
+  _Fit? f = _QcfBodyState._cache['${page}_${width.round()}'];
+  if (f == null) {
+    for (final e in _QcfBodyState._cache.entries) {
+      if (e.key.startsWith('${page}_')) { f = e.value; break; }
+    }
+  }
+  if (f == null) return null;
+  final s = f.fs.where((e) => e > 0).toList();
+  return s.isEmpty ? null : s.reduce(math.min);
+}
+
+/// Test hook: the separator span width in em (measured once from the real font).
+double qcfDebugSpaceEm() {
+  final tp = TextPainter(
+    text: const TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: 100, height: 1.0)),
+    textDirection: TextDirection.rtl,
+  )..layout();
+  return tp.width / 100;
+}
 const double _kMaxGrowOverMedian = 1.10;
 const double _kMaxPitchOverWidth = 0.135; // never space lines wider than this (fraction of page width)
 
@@ -204,7 +231,11 @@ class _QcfBodyState extends State<_QcfBody> {
         if ((r as List)[0] != 0) { raw.add(0); continue; }
         final tp = TextPainter(
           text: TextSpan(children: [
-            for (final wd in (r[1] as List)) TextSpan(text: wd[0] as String, style: _style(wd[3] as int, 100, Colors.black)),
+            for (var k = 0; k < (r[1] as List).length; k++) ...[
+              if (k > 0)
+                const TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: 60, height: 1.0)),
+              TextSpan(text: (r[1] as List)[k][0] as String, style: _style((r[1] as List)[k][3] as int, 100, Colors.black)),
+            ],
           ]),
           textDirection: TextDirection.rtl,
           textScaler: TextScaler.noScaling,
@@ -231,12 +262,13 @@ class _QcfBodyState extends State<_QcfBody> {
     final grey = cs.onSurface.withOpacity(.55);
     final meta = TextStyle(fontFamily: 'Amiri', fontSize: 14, color: grey, height: 1.2);
     var qrows = Qcf.rows(page.p);
-    while (qrows.isNotEmpty && (qrows.last as List)[0] == 3) { qrows = qrows.sublist(0, qrows.length - 1); }
+    // trailing blank rows are part of the printed page: they keep the 15-slot frame and the line height
     final names = <int>{
       for (final r in qrows) if ((r as List)[0] == 1) r[1] as int,
     };
     final firstText = qrows.cast<List>().firstWhere((r) => r[0] == 0, orElse: () => const [3]);
-    if (firstText[0] == 0) {
+    if (firstText[0] == 0 && names.isEmpty) {
+      // no surah starts on this page: the header keeps the surah the page continues
       final (sFirst, _) = QuranRepository.byGlobal((firstText[1] as List).first[1] as int);
       names.add(sFirst.n);
     }
@@ -266,7 +298,7 @@ class _QcfBodyState extends State<_QcfBody> {
             ),
             Expanded(
               child: LayoutBuilder(builder: (ctx, c) {
-                final slots = _kBaseLines;
+                final slots = qrows.isEmpty ? _kBaseLines : qrows.length; // the page's own line count fills the frame
                 final lineH = math.min(c.maxHeight / slots, c.maxWidth * _kMaxPitchOverWidth);
                 final fit = _fit(c.maxWidth, qrows);
                 return Column(
@@ -347,8 +379,14 @@ class _QcfBodyState extends State<_QcfBody> {
     }
     final fs = fit.fs[idx];
     final spans = <InlineSpan>[];
+    var firstWord = true;
     for (final wd in (r[1] as List)) {
       final g = wd[1] as int;
+      if (!firstWord) {
+        // display-only gap between words: a fixed box, so it does not depend on the page font having a space glyph
+        spans.add(TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .6, height: 1.0)));
+      }
+      firstWord = false;
       final rec = TapGestureRecognizer()..onTap = () => widget.onTapAyah(g);
       _rec.add(rec);
       spans.add(TextSpan(
