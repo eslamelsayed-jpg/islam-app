@@ -12,6 +12,7 @@ import '../data/quran_repository.dart';
 import '../main.dart';
 import '../widgets/memorize_sheet.dart';
 import '../widgets/mushaf_page_view.dart';
+import 'search_screen.dart';
 
 class ReaderScreen extends StatefulWidget {
   final int page;
@@ -27,6 +28,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   late final PageController _pc = PageController(initialPage: widget.page - 1);
   late int _page = widget.page;
   int? playingG;
+  bool _chrome = false; // the icon toolbar is hidden until the page is tapped
   final ac = AudioController.I;
   int? _lastG;
 
@@ -293,10 +295,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: !_chrome ? null : AppBar(
             title: Text('${widget.session.titlePrefix}صفحة ${arabicNum(_page)}', style: const TextStyle(fontSize: 17)),
             centerTitle: true,
             actions: [
+              IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: 'بحث',
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen())),
+              ),
               IconButton(icon: const Icon(Icons.menu), tooltip: 'الفهرس', onPressed: _openIndex),
               IconButton(icon: const Icon(Icons.pin_outlined), tooltip: 'انتقال', onPressed: _jumpDialog),
               IconButton(icon: const Icon(Icons.repeat_on), tooltip: 'تكرار للحفظ', onPressed: _openMemorize),
@@ -314,8 +321,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 onPressed: () => playingG == null ? ac.playVerse(QuranRepository.pages[_page - 1].firstG) : ac.stop(),
               ),
             ],
-          ),
-          body: Column(children: [
+          ),          body: Column(children: [
             Expanded(
               // while the memorize bar is visible it already sits above the system nav area,
               // so the page must not reserve that inset a second time
@@ -333,7 +339,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     child: child!,
                   );
                 },
-                child: ListenableBuilder(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _chrome = !_chrome),
+                  child: ListenableBuilder(
                   listenable: appState,
                   builder: (_, __) => PageView.builder(
                     controller: _pc,
@@ -349,6 +358,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       onTapAyah: _openAyah,
                     ),
                   ),
+                ),
                 ),
               ),
             ),
