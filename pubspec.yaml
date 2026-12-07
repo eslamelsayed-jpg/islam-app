@@ -26,15 +26,15 @@ flutter:
     - assets/images/
     - assets/branding/logo.png
   fonts:
-    - family: SurahNames
-      fonts:
-        - asset: assets/fonts/QCF4-QBSML.ttf
     - family: KFGQPCHafs
       fonts:
         - asset: assets/fonts/KFGQPC-HafsUthmanic-V30.ttf
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/AmiriQuran-Regular.ttf
+    - family: HafsSmart
+      fonts:
+        - asset: assets/fonts/hafs_smart_08.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf
