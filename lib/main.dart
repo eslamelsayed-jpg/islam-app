@@ -17,6 +17,11 @@ final appState = AppState();
 /// refused to start it; the listening screens then simply cannot play.
 ListenAudioHandler? listenAudio;
 
+/// Why [listenAudio] is null, in the system's own words. Shown in the listening
+/// tab, so a refused service can never look like a dead play button with no
+/// explanation.
+String? listenInitError;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await appState.init();
@@ -25,20 +30,31 @@ Future<void> main() async {
   try {
     await AudioStore.I.init();
   } catch (_) {}
+  // The listen channel has to exist before AudioService.init(): the service
+  // would otherwise create its own at IMPORTANCE_LOW and it could never be
+  // raised. init() is idempotent, so calling it here is free.
+  await Notifications.init();
   try {
     final h = await AudioService.init(
       builder: () => ListenAudioHandler(),
       config: const AudioServiceConfig(
-        androidNotificationChannelId: 'app.islam.quran_app.listen',
-        androidNotificationChannelName: 'الاستماع فقط',
+        // The channel Notifications.init() already created at high importance;
+        // audio_service uses it as it is instead of making its own silent one.
+        androidNotificationChannelId: Notifications.listenChannelId,
+        androidNotificationChannelName: Notifications.listenChannelName,
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
       ),
     );
     listenAudio = h;
+    listenInitError = null;
     ListenPlayer.I.attach(h);
-  } catch (_) {
+  } catch (e) {
+    // Swallowing this left a play button that did nothing and said nothing.
+    // It is recorded now and shown in the listening tab.
     listenAudio = null;
+    listenInitError = '$e';
+    debugPrint('listen service refused: $e');
   }
   runApp(const QuranApp());
   // Notification permission, asked on first open once the splash is on screen.
