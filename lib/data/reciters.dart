@@ -92,7 +92,7 @@ class Reciters {
     _ev('Minshawy_Mujawwad_192kbps', 'محمد صديق المنشاوي', style: ReciterStyle.mujawwad),
     _ev('Minshawy_Teacher_128kbps', 'محمد صديق المنشاوي', style: ReciterStyle.muallim),
     _ev('Mustafa_Ismail_48kbps', 'مصطفى إسماعيل'),
-    _ev('mahmoud_ali_albanna_32kbps', 'محمود علي البنا'),
+    _ev('mahmoud_ali_al_banna_32kbps', 'محمود علي البنا'), // folder on the server has al_banna, not albanna (the old name 404s)
     _ev('Mohammad_al_Tablaway_128kbps', 'محمد الطبلاوي', alt: ['Mohammad_al_Tablaway_64kbps']),
     _ev('Ahmed_Neana_128kbps', 'أحمد نعينع'),
     _ev('Muhammad_AbdulKareem_128kbps', 'محمد عبد الكريم'),
@@ -119,7 +119,7 @@ class Reciters {
     _ev('Salaah_AbdulRahman_Bukhatir_128kbps', 'صلاح بو خاطر'),
     _ev('Khaalid_Abdullaah_al-Qahtaanee_192kbps', 'خالد القحطاني'),
     _ev('Fares_Abbad_64kbps', 'فارس عباد'),
-    _ev('Khalefa_Al_Tunaiji_64kbps', 'خليفة الطنيجي'),
+    _ev('khalefa_al_tunaiji_64kbps', 'خليفة الطنيجي'), // the server folder is lower-case; the capitalised name 404s
     _ev('Ibrahim_Akhdar_32kbps', 'إبراهيم الأخضر'),
     _ev('Karim_Mansoori_40kbps', 'كريم منصوري'),
     _ev('Ayman_Sowaid_64kbps', 'أيمن سويد'),
@@ -141,6 +141,11 @@ class Reciters {
   /// Old ids → current ids (saved selections keep working).
   static const _legacy = {
     'ar.husary': 'ev.Husary_128kbps',
+    // Two everyayah folders were misspelled in the catalogue and answered 404, so
+    // those two editions never played. The ids follow the folder name, so the old
+    // ids are kept here and a saved selection still points at the same sheikh.
+    'ev.mahmoud_ali_albanna_32kbps': 'ev.mahmoud_ali_al_banna_32kbps',
+    'ev.Khalefa_Al_Tunaiji_64kbps': 'ev.khalefa_al_tunaiji_64kbps',
     'ar.minshawi': 'ev.Minshawy_Murattal_128kbps',
     // Maher's edition moved from the 64 kbps folder to the 128 kbps one (same recording,
     // double the bitrate). The old id keeps resolving so a saved selection still points at him.

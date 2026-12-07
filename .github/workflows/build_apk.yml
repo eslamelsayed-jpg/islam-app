@@ -113,6 +113,11 @@ jobs:
           grep -n 'INTERNET' "$m"
 
       - run: flutter pub get
+      # the app must be able to open: runs the launch sequence main() runs
+      # before runApp() and fails the build if anything on it throws
+      - name: Startup smoke test
+        shell: bash
+        run: flutter test test/startup_smoke_test.dart
 
       # icons never block the build: if the generator fails, the app still builds with the default icon
       - name: App icons (non-fatal)
