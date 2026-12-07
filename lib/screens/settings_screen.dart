@@ -5,6 +5,7 @@ import '../main.dart';
 import '../data/reciters.dart';
 import '../widgets/logo_mark.dart';
 import 'downloads_screen.dart';
+import 'listen_screen.dart';
 import 'reminders_screen.dart';
 import 'reciters_screen.dart';
 
@@ -47,6 +48,13 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => DownloadsScreen(reciter: Reciters.byId(appState.reciter, appState.reciterName)))),
+          ),
+          ListTile(
+            leading: const Icon(Icons.headphones_outlined),
+            title: const Text('للاستماع فقط'),
+            subtitle: const Text('تسجيلات كاملة للاستماع والتحميل'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ListenScreen())),
           ),
           const Divider(height: 40),
           // ---------- About ----------

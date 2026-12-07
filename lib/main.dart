@@ -1,13 +1,20 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'core/config.dart';
 import 'data/app_state.dart';
 import 'data/audio_store.dart';
 import 'data/khatma_state.dart';
+import 'data/listen_player.dart';
+import 'data/listen_service.dart';
 import 'data/quran_repository.dart';
 import 'data/reminders.dart';
 import 'screens/splash_screen.dart';
 
 final appState = AppState();
+
+/// The background service for the listening section. Null when the platform
+/// refused to start it; the listening screens then simply cannot play.
+ListenAudioHandler? listenAudio;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +24,21 @@ Future<void> main() async {
   try {
     await AudioStore.I.init();
   } catch (_) {}
+  try {
+    final h = await AudioService.init(
+      builder: () => ListenAudioHandler(),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'app.islam.quran_app.listen',
+        androidNotificationChannelName: 'الاستماع فقط',
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
+      ),
+    );
+    listenAudio = h;
+    ListenPlayer.I.attach(h);
+  } catch (_) {
+    listenAudio = null;
+  }
   runApp(const QuranApp());
 }
 
