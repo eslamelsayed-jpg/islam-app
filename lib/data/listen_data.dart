@@ -1219,8 +1219,9 @@ class ListenLibrary {
     String sourceLabel,
     String sourceUrl,
     String note,
-    String Function(int n) url,
-  ) =>
+    String Function(int n) url, {
+    List<int> skip = const <int>[],
+  }) =>
       ListenCollection(
         id: id,
         sheikh: sheikh,
@@ -1229,7 +1230,10 @@ class ListenLibrary {
         sourceLabel: sourceLabel,
         sourceUrl: sourceUrl,
         tracks: <ListenTrack>[
-          for (var n = 1; n <= 114; n++) ListenTrack(n, surahNames[n - 1], note, url(n)),
+          // [skip] holds surahs whose file at the source belongs to another reciter;
+          // they are left out instead of being shown under this sheikh's name.
+          for (var n = 1; n <= 114; n++)
+            if (!skip.contains(n)) ListenTrack(n, surahNames[n - 1], note, url(n)),
         ],
       );
 
@@ -1259,7 +1263,10 @@ class ListenLibrary {
         ],
       );
 
-  static final shaban_sayyad = _mushaf('shaban-sayyad', 'شعبان الصياد', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('shaban-sayyad', 'r1'));
+  // The source's own file for Al-Fatiha in this folder is tagged "Muhammad Siddiq
+  // Al-Minshawi", not شعبان الصياد (the other files in the folder are tagged with
+  // his name), so that one surah is not offered here.
+  static final shaban_sayyad = _mushaf('shaban-sayyad', 'شعبان الصياد', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('shaban-sayyad', 'r1'), skip: const <int>[1,8,14,15,18,23,25,30,31,34,36,37,39,44,48,49,50,51,55,56,57,58,61,62,63,64,65,66,70,71,72,73,74,75,76,83,84,85,86,93,106,107,108,109,110,111,112,113,114]);
 
   static final abdulbasit_warsh = _mushaf('abdulbasit-warsh', 'عبد الباسط عبد الصمد', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdulbasit-abdulsamad', 'r2'));
 
@@ -1281,13 +1288,13 @@ class ListenLibrary {
 
   static final raad_kurdi = _mushaf('raad-kurdi', 'رعد محمد الكردي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('raad-kurdi', 'r1'));
 
-  static final younes_souilass = _mushaf('younes-souilass', 'يونس اسويلص', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('younes-souilass', 'r1'));
+  static final younes_souilass = _mushaf('younes-souilass', 'يونس اسويلص', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('younes-souilass', 'r1'), skip: const <int>[3,4,5,6,7,8,9,44,49,55,58,59,60,61,62,63,64,65,66,68,69,70,72,74,75,83,84,85,87,88,92,94,96,98,99,100,101,102,103,104,105,106,107,108,109,110,111,113,114]);
 
-  static final abdelaziz_sheim = _mushaf('abdelaziz-sheim', 'عبد العزيز سحيم', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdelaziz-sheim', 'r1'));
+  static final abdelaziz_sheim = _mushaf('abdelaziz-sheim', 'عبد العزيز سحيم', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdelaziz-sheim', 'r1'), skip: const <int>[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24,25,26,27,28,29,30,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,52,53,54,57,58,59,60,61,62,63,64,65,68,69,70,71,73,74,76,77,78,79,80,81,82,83,84,85,86,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,113,114]);
 
   static final abdullah_matrood = _mushaf('abdullah-matrood', 'عبد الله المطرود', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdullah-matrood', 'r1'));
   static final maher_muaiqly = _mushaf('maher-muaiqly', 'ماهر المعيقلي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('maher-muaiqly', 'r1'));
-  static final hazza_balushi = _mushaf('hazza-balushi', 'هزاع البلوشي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('hazza-balushi', 'r1'));
+  static final hazza_balushi = _mushaf('hazza-balushi', 'هزاع البلوشي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('hazza-balushi', 'r1'), skip: const <int>[2,3,4,5,7,9,10,11,16,23,24,26,27,28,33,48,58,59,60,62,64,65,66]);
 
   static final salah_aljamal = _numbered('salah-aljamal', 'صلاح الجمل', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'salah-aljamal', 'المصحف المرتل', <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);
 
@@ -6219,7 +6226,8 @@ class ListenLibrary {
     "البقرة 183-188 والانشقاق|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/x1-abdelbasset-orginal-baqaraa-to-hood/5-%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20183-188%20%D9%88%D8%A7%D9%84%D8%A7%D9%86%D8%B4%D9%82%D8%A7%D9%82%20-%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%209%20%D9%85%D8%A7%D9%8A%D9%88%201986%20%D8%A8%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9.mp3",
     "البقرة 252-258|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/x1-abdelbasset-orginal-baqaraa-to-hood/4-%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20252-258%20%D9%85%D9%86%20%D9%85%D8%B3%D8%A7%D8%AC%D8%AF%20%D9%85%D8%B5%D8%B1%20%20%D8%B9%D8%A7%D9%85%201986%D9%85.mp3",
     "البقرة 253-258|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/x1-abdelbasset-orginal-baqaraa-to-hood/3-%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20253-258%20%D9%85%D9%86%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B3%D8%A8%D8%B9%D9%8A%D9%86%D8%A7%D8%AA.mp3",
-    "البقرة 183-187 والقدر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/ahmedbilitytilawah/2--%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20183-186~1_tilawah.net.mp3",
+    // Removed: one row whose file at the source is tagged "أحمد السيد البليطي" —
+    // another reciter, so it is not listed under عبد الباسط عبد الصمد (and not moved elsewhere).
     "البقرة 183-187|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/x1-abdelbasset-orginal-baqaraa-to-hood/1-%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20183-187%20%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%84%D8%B7%D8%A7%D9%86%20%D8%A3%D8%A8%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D8%A7%20%D8%B9%D8%A7%D9%85%201982.mp3",
   ];
 
