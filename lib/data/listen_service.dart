@@ -99,7 +99,7 @@ class ListenAudioHandler extends BaseAudioHandler {
       if (local != null && await local.exists()) {
         await _player.setFilePath(local.path);
       } else {
-        await _player.setUrl(t.url);
+        await _player.setUrl(t.url, headers: t.headers);
       }
       // the real length of the file, so the system player shows it instead of
       // a default of its own
