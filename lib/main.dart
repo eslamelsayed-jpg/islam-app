@@ -1,10 +1,12 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart' show ProcessingState;
 import 'core/config.dart';
 import 'core/notifications.dart';
 import 'data/app_state.dart';
 import 'data/audio_store.dart';
 import 'data/khatma_state.dart';
+import 'data/listen_data.dart';
 import 'data/listen_player.dart';
 import 'data/listen_service.dart';
 import 'data/quran_repository.dart';
@@ -34,6 +36,9 @@ Future<void> main() async {
   // would otherwise create its own at IMPORTANCE_LOW and it could never be
   // raised. init() is idempotent, so calling it here is free.
   await Notifications.init();
+  // A card left behind by a previous session (the process was killed while a
+  // recording played) is cleared here, before anything can post a new one.
+  await Notifications.cancelListenStatus();
   try {
     final h = await AudioService.init(
       builder: () => ListenAudioHandler(),
@@ -42,13 +47,21 @@ Future<void> main() async {
         // audio_service uses it as it is instead of making its own silent one.
         androidNotificationChannelId: Notifications.listenChannelId,
         androidNotificationChannelName: Notifications.listenChannelName,
+        // The same monochrome glyph as our own status card: the launcher mipmap
+        // is an adaptive icon and is not a valid notification small icon.
+        androidNotificationIcon: 'drawable/ic_stat_listen',
+        // Ongoing: the media card stays put while it plays and cannot be swiped
+        // away by accident.
         androidNotificationOngoing: true,
+        // A tap on the card opens the app again instead of doing nothing.
+        androidNotificationClickStartsActivity: true,
         androidStopForegroundOnPause: true,
       ),
     );
     listenAudio = h;
     listenInitError = null;
     ListenPlayer.I.attach(h);
+    _wireListenStatus(h);
   } catch (e) {
     // Swallowing this left a play button that did nothing and said nothing.
     // It is recorded now and shown in the listening tab.
@@ -88,3 +101,33 @@ class QuranApp extends StatelessWidget {
 }
 
 Future<void> bootstrap() => QuranRepository.load();
+
+/// Keeps the ongoing «جاري الاستماع» card in step with the player.
+///
+/// Posted when playback starts, re-posted with the new text when the track
+/// changes, and cancelled only when playback stops (the player goes idle, which
+/// is what stop() and the app being closed both produce). Pausing leaves it
+/// alone on purpose: the requirement is a card that is there the whole time the
+/// app is running, and only goes when the app is closed.
+void _wireListenStatus(ListenAudioHandler h) {
+  String? lastText;
+  h.player.playerStateStream.listen((s) async {
+    final active = s.playing &&
+        s.processingState != ProcessingState.idle &&
+        s.processingState != ProcessingState.completed;
+    if (active) {
+      final t = h.track;
+      if (t == null) return;
+      final sheikh = ListenLibrary.byId(h.collectionId ?? '')?.sheikh ?? '';
+      final text = sheikh.isEmpty ? t.title : '$sheikh · ${t.title}';
+      if (text == lastText) return;
+      lastText = text;
+      await Notifications.showListenStatus(text: text);
+      return;
+    }
+    if (s.processingState == ProcessingState.idle && lastText != null) {
+      lastText = null;
+      await Notifications.cancelListenStatus();
+    }
+  });
+}
