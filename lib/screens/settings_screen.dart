@@ -69,6 +69,12 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const Center(child: Text('النص: المصحف العثماني برواية حفص عن عاصم · ٦٠٤ صفحة\nالتفسير: التفسير الميسر',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey))),
+          const SizedBox(height: 8),
+          const Center(child: Text('خط علامات الآيات: مجمع الملك فهد لطباعة المصحف الشريف — KFGQPC Hafs Smart\nالخط مُضمَّن كما هو دون تعديل، ورخصته في ملف NOTICES-KFGQPC.txt',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))),
+          const SizedBox(height: 6),
+          const Center(child: Text('خطوط الصفحات: مؤسسة القرآن (Quran Foundation) — quran.foundation',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))),
         ]),
       );
 }
