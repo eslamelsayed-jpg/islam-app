@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../core/notifications.dart';
 import 'audio_controller.dart';
 import 'listen_data.dart';
 import 'listen_service.dart';
@@ -46,12 +48,28 @@ class ListenPlayer extends ChangeNotifier {
 
   Future<void> next() async {
     await _h?.next();
+    final h = _h;
+    if (h != null && h.collectionId != null && h.track != null) _postStatus(h.collectionId!, h.track!);
     notifyListeners();
   }
 
   Future<void> previous() async {
     await _h?.previous();
+    final h = _h;
+    if (h != null && h.collectionId != null && h.track != null) _postStatus(h.collectionId!, h.track!);
     notifyListeners();
+  }
+
+  /// Posts the ongoing «جاري الاستماع» card from the tap path itself.
+  ///
+  /// Deliberately not driven by a state stream: if this method ran, the card is
+  /// posted, whatever the player or audio_service does afterwards. main.dart's
+  /// stream listener stays only as a top-up for a track that changes without
+  /// going through here.
+  void _postStatus(String cid, ListenTrack t) {
+    final sheikh = ListenLibrary.byId(cid)?.sheikh ?? '';
+    unawaited(Notifications.showListenStatus(
+        text: sheikh.isEmpty ? t.title : '$sheikh · ${t.title}'));
   }
 
   bool isCurrent(String cid, ListenTrack t) => collectionId == cid && track?.id == t.id;
@@ -63,13 +81,21 @@ class ListenPlayer extends ChangeNotifier {
       if (h.player.playing) {
         await h.pause();
       } else {
+        // Resuming: the card is already there, but re-posting costs nothing and
+        // covers the case where it was cleared.
+        _postStatus(cid, t);
         await h.play();
       }
       notifyListeners();
       return;
     }
+    // Posted before the audio is started, on purpose: the card must not depend on
+    // anything downstream succeeding, and it must be there the moment he taps.
+    _postStatus(cid, t);
     await AudioController.I.stop();
     await h.open(cid, t, local: local);
+    // Nothing played, so nothing to keep a card for.
+    if (h.failed) unawaited(Notifications.cancelListenStatus());
     notifyListeners();
   }
 
@@ -77,6 +103,7 @@ class ListenPlayer extends ChangeNotifier {
 
   Future<void> stop() async {
     await _h?.stop();
+    unawaited(Notifications.cancelListenStatus());
     notifyListeners();
   }
 }
