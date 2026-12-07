@@ -73,8 +73,10 @@ class Reciters {
   // ───────────────────────────── CATALOG ─────────────────────────────
   // Adding a reciter = adding ONE line below (or one JSON object in the remote catalog).
   //   _ev('<everyayah folder>', 'اسم الشيخ', style: ..., alt: ['<fallback folder>'])
-  // Every entry is checked by the app against the real server (see [verifyAll]); an edition
-  // whose audio cannot be reached is hidden automatically, so the list never shows a dead row.
+  // Every entry is checked against the real server (see [verifyAll]), but nothing is ever
+  // hidden: an edition that cannot be reached stays in the list, marked as unreachable, and
+  // plays as soon as the source answers again. A check that could not reach anything is a
+  // network problem, not a verdict on the catalogue.
 
   static Reciter _ev(String folder, String sheikh, {ReciterStyle style = ReciterStyle.murattal, List<String> alt = const []}) =>
       Reciter('ev.$folder', sheikh, group: sheikh, style: style, altFolders: alt);
@@ -151,8 +153,12 @@ class Reciters {
   static List<Reciter> remote = [];
   static bool remoteLoaded = false;
 
-  /// Availability results: reciter id -> reachable? (null = not checked yet)
+  /// Availability results: reciter id -> reachable? (null = no verdict yet)
   static final Map<String, bool> checked = {};
+
+  /// Ids that have been probed at least once this session, so the UI can say "not checked"
+  /// instead of "checking" forever when a probe came back inconclusive.
+  static final Set<String> attempted = {};
 
   /// Catalog shown in the UI: builtin + remote catalog, no duplicates, dead editions removed.
   static List<Reciter> get all {
@@ -163,7 +169,12 @@ class Reciters {
     ];
   }
 
-  static List<Reciter> get usable => [for (final r in all) if (checked[r.id] != false) r];
+  /// Everything the catalogue holds. Never filtered by availability: a failed check must not
+  /// empty the screen. The screen marks unreachable rows instead.
+  static List<Reciter> get usable => all;
+
+  /// Editions the server said are gone (404/410). Shown, never removed.
+  static int get deadCount => all.where((r) => checked[r.id] == false).length;
 
   static Reciter byId(String id, [String? name]) {
     id = _legacy[id] ?? id;
@@ -177,8 +188,10 @@ class Reciters {
   static bool verifying = false;
   static const _ttl = Duration(days: 3);
 
-  /// Checks every edition against the real server (4 at a time) and remembers the result for
-  /// 3 days. [onProgress] is called after each check so a screen can refresh.
+  /// Checks every edition against the real server (4 at a time). A reachable edition is
+  /// remembered for 3 days; a 404/410 is remembered as dead for 3 days; an inconclusive check
+  /// (offline, timeout, blocked) is not remembered at all. [onProgress] is called after each
+  /// check so a screen can refresh.
   static Future<void> verifyAll({void Function(int done, int total)? onProgress, bool force = false}) async {
     if (verifying) return;
     verifying = true;
@@ -186,7 +199,9 @@ class Reciters {
       final p = await SharedPreferences.getInstance();
       Map<String, dynamic> cache = {};
       try {
-        cache = Map<String, dynamic>.from(jsonDecode(p.getString('rc_cache') ?? '{}') as Map);
+        // New key: the old 'rc_cache' recorded every timeout and offline moment as
+        // "unavailable" and kept that verdict for 3 days, which emptied the whole list.
+        cache = Map<String, dynamic>.from(jsonDecode(p.getString('rc_cache2') ?? '{}') as Map);
       } catch (_) {}
       final now = DateTime.now().millisecondsSinceEpoch;
       final todo = <Reciter>[];
@@ -194,6 +209,7 @@ class Reciters {
         final e = cache[r.id];
         if (!force && e is List && e.length == 2 && now - (e[1] as int) < _ttl.inMilliseconds) {
           checked[r.id] = e[0] == 1;
+          attempted.add(r.id);
         } else {
           todo.add(r);
         }
@@ -204,18 +220,28 @@ class Reciters {
       Future<void> worker() async {
         while (i < todo.length) {
           final r = todo[i++];
-          var ok = false;
+          ProbeResult st = ProbeResult.unknown;
           try {
-            ok = await AudioStore.I.probe(r);
-          } catch (_) {}
-          checked[r.id] = ok;
-          cache[r.id] = [ok ? 1 : 0, DateTime.now().millisecondsSinceEpoch];
+            st = await AudioStore.I.probeState(r);
+          } catch (_) {
+            st = ProbeResult.unknown;
+          }
+          attempted.add(r.id);
+          if (st == ProbeResult.unknown) {
+            // No verdict: do not remember anything, and do not keep an older "dead" verdict.
+            checked.remove(r.id);
+            cache.remove(r.id);
+          } else {
+            final ok = st == ProbeResult.ok;
+            checked[r.id] = ok;
+            cache[r.id] = [ok ? 1 : 0, DateTime.now().millisecondsSinceEpoch];
+          }
           onProgress?.call(++done, all.length);
         }
       }
 
       await Future.wait([for (var w = 0; w < 4; w++) worker()]);
-      await p.setString('rc_cache', jsonEncode(cache));
+      await p.setString('rc_cache2', jsonEncode(cache));
     } finally {
       verifying = false;
     }
