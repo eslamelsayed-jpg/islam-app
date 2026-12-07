@@ -105,7 +105,7 @@ class Reciters {
     // ── Haramain & Gulf ──
     _ev('Abdurrahmaan_As-Sudais_192kbps', 'عبد الرحمن السديس', alt: ['Abdurrahmaan_As-Sudais_64kbps']),
     _ev('Saood_ash-Shuraym_128kbps', 'سعود الشريم', alt: ['Saood_ash-Shuraym_64kbps']),
-    _ev('Maher_AlMuaiqly_64kbps', 'ماهر المعيقلي', alt: ['MaherAlMuaiqly128kbps']),
+    _ev('MaherAlMuaiqly128kbps', 'ماهر المعيقلي', alt: ['Maher_AlMuaiqly_64kbps']),
     _ev('Ghamadi_40kbps', 'سعد الغامدي'),
     _ev('Salah_Al_Budair_128kbps', 'صلاح البدير'),
     _ev('Hudhaify_128kbps', 'علي الحذيفي', alt: ['Hudhaify_64kbps', 'Hudhaify_32kbps']),
@@ -142,6 +142,9 @@ class Reciters {
   static const _legacy = {
     'ar.husary': 'ev.Husary_128kbps',
     'ar.minshawi': 'ev.Minshawy_Murattal_128kbps',
+    // Maher's edition moved from the 64 kbps folder to the 128 kbps one (same recording,
+    // double the bitrate). The old id keeps resolving so a saved selection still points at him.
+    'ev.Maher_AlMuaiqly_64kbps': 'ev.MaherAlMuaiqly128kbps',
   };
 
   /// Extra entries from the optional remote catalog (see [fetchCatalog]).
