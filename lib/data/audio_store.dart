@@ -4,6 +4,18 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'reciters.dart';
 
+/// Result of checking whether an edition's audio can be reached.
+enum ProbeResult {
+  /// Audio answered (or the edition is already downloaded).
+  ok,
+
+  /// The server answered 404/410 for every candidate URL: the edition really is gone.
+  dead,
+
+  /// No usable answer (offline, timeout, blocked, odd status). Say nothing about the edition.
+  unknown,
+}
+
 /// Offline audio: downloads verse mp3 files to app storage and tracks what exists.
 class AudioStore extends ChangeNotifier {
   AudioStore._();
@@ -90,23 +102,32 @@ class AudioStore extends ChangeNotifier {
     return false;
   }
 
-  /// True if the reciter's first verse can be fetched (or files already exist offline).
-  Future<bool> probe(Reciter r) async {
-    if (anyFor(r.id)) return true;
+  /// What a probe learned about an edition.
+  ///
+  /// [unknown] is the important one: a timeout, a socket error or a server that answered
+  /// with something other than audio is NOT evidence that the edition is dead. Only a
+  /// 404/410 from every candidate URL is.
+  Future<ProbeResult> probeState(Reciter r) async {
+    if (anyFor(r.id)) return ProbeResult.ok;
+    var sawServerError = false;
     for (final u in r.urls(1).take(3)) {
-      final c = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+      final c = HttpClient()..connectionTimeout = const Duration(seconds: 15);
       try {
         final res = await (await c.getUrl(Uri.parse(u))).close();
-        final ok = res.statusCode == 200;
-        if (ok) return true;
+        final code = res.statusCode;
+        if (code >= 200 && code < 300) return ProbeResult.ok;
+        if (code == 404 || code == 410) sawServerError = true;
       } catch (_) {
-        // try next candidate
+        // No answer at all: say nothing about the edition, try the next candidate.
       } finally {
         c.close(force: true);
       }
     }
-    return false;
+    return sawServerError ? ProbeResult.dead : ProbeResult.unknown;
   }
+
+  /// True if the reciter's first verse can be fetched (or files already exist offline).
+  Future<bool> probe(Reciter r) async => (await probeState(r)) == ProbeResult.ok;
 
   /// Downloads verses [gs] for [r]. Returns the number of failures, or -1 if storage is unavailable.
   Future<int> download(String key, Reciter r, List<int> gs) async {
