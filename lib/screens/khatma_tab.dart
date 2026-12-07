@@ -3,6 +3,7 @@ import '../data/khatma_state.dart';
 import '../data/quran_repository.dart';
 import '../data/reader_session.dart';
 import '../widgets/logo_mark.dart' show kGold;
+import 'khatma_dua_tab.dart';
 import 'reader_screen.dart';
 
 /// Opens the Mushaf in KHATMA mode: a separate reader route on the root navigator with its own
@@ -35,17 +36,35 @@ class KhatmaTab extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) => DefaultTabController(
+        length: 2,
+        child: Column(children: [
+          // the section's own two tabs: the khatmah itself, and the du'a of completing it
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: TabBar(
+              labelStyle: const TextStyle(fontFamily: 'Tajawal', fontSize: 14.5, fontWeight: FontWeight.w700),
+              unselectedLabelStyle: const TextStyle(fontFamily: 'Tajawal', fontSize: 14.5),
+              tabs: const [Tab(text: 'الختمة'), Tab(text: 'دعاء ختم القرآن')],
+            ),
+          ),
+          Expanded(
+            child: TabBarView(children: [
+              _body(context),
+              const KhatmaDuaTab(),
+            ]),
+          ),
+        ]),
+      );
+
+  Widget _body(BuildContext context) => ListenableBuilder(
         listenable: khatmaState,
         builder: (ctx, _) {
           final k = khatmaState;
           final cs = Theme.of(ctx).colorScheme;
           final done = k.completed;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('الختمة والورد اليومي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            ),
+          // PageStorageKey keeps the section's scroll position when switching to the du'a tab
+          return ListView(key: const PageStorageKey('khatma_body'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
 
             // ── مدة الختمة والصفحات في اليوم: أول حاجة في التاب، ومؤثرة فورًا ──
             Card(
@@ -310,7 +329,7 @@ class KhatmaTab extends StatelessWidget {
 
             TextButton.icon(onPressed: () => _confirmReset(ctx), icon: const Icon(Icons.restart_alt), label: const Text('بدء ختمة جديدة')),
             Text(
-              'تُحتسب الصفحة كمقروءة بعد البقاء عليها بضع ثوانٍ، وذلك فقط عند القراءة من هذا التبويب. التصفّح من تبويب السور لا يغيّر الختمة.',
+              'تُحتسب الصفحة كمقروءة عند الضغط على «تم القراءة» داخل قارئ الختمة. التصفّح من تبويب السور لا يغيّر الختمة.',
               style: TextStyle(fontSize: 12, color: cs.onSurface.withOpacity(.6)),
             ),
           ]);
