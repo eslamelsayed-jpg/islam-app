@@ -39,7 +39,6 @@ void main() {
     await _font('Amiri', 'assets/fonts/Amiri-Regular.ttf');
     await _font('Amiri', 'assets/fonts/Amiri-Bold.ttf');
     await _font('HafsSmart', 'assets/fonts/hafs_smart_08.ttf');
-    await _font('SuraNames', 'assets/fonts/sura_names.ttf');
   });
 
   testWidgets('render pages', (t) async {
@@ -56,13 +55,9 @@ void main() {
     addTearDown(t.view.reset);
     Qcf.debugFontDir = '/tmp/v2fonts';
     MushafFrame.debugPngPath = 'assets/images/surah_frame.png';
-    MushafFrame.debugBandPathLight = 'assets/images/surah_band_sepia.png';
-    MushafFrame.debugBandPath = 'assets/images/surah_band.png';
     MushafFrame.debugPillDir = 'assets/images';
     await t.runAsync(() async {
       await warm(MushafFrame.image);
-      await warm(MushafFrame.band(true));
-      await warm(MushafFrame.band(false));
       await warm(MushafFrame.pill(true));
       await warm(MushafFrame.pill(false));
     });
