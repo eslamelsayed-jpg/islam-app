@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_app/data/listen_service.dart' show ListenEndMode;
 import 'package:quran_app/widgets/listen_bar.dart';
 
 Future<void> _font(String family, String path) async {
@@ -50,42 +51,50 @@ void main() {
 
   for (final dark in [false, true]) {
     final mode = dark ? 'dark' : 'light';
-    testWidgets('listen bar $mode', (t) async {
-      t.view.physicalSize = const Size(1080, 1600);
-      t.view.devicePixelRatio = 2;
-      addTearDown(t.view.reset);
+    for (final e in ListenEndMode.values) {
+      testWidgets('listen bar $mode ${e.name}', (t) async {
+        t.view.physicalSize = const Size(1080, 1600);
+        t.view.devicePixelRatio = 2;
+        addTearDown(t.view.reset);
 
-      final k = GlobalKey();
-      await t.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: _theme(dark ? Brightness.dark : Brightness.light),
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomCenter,
-              child: RepaintBoundary(
-                key: k,
-                child: SizedBox(
-                  width: 540,
-                  child: ListenBar(
-                    title: 'سورة الزمر',
-                    position: const Duration(minutes: 2, seconds: 14),
-                    duration: const Duration(minutes: 3, seconds: 10),
-                    playing: true,
-                    failed: false,
-                    onPlayPause: () {},
-                    onSeek: (_) {},
-                    onClose: () {},
+        final k = GlobalKey();
+        await t.pumpWidget(MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _theme(dark ? Brightness.dark : Brightness.light),
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: RepaintBoundary(
+                  key: k,
+                  child: SizedBox(
+                    width: 540,
+                    child: ListenBar(
+                      title: 'سورة الزمر',
+                      position: const Duration(minutes: 2, seconds: 14),
+                      duration: const Duration(minutes: 3, seconds: 10),
+                      playing: true,
+                      failed: false,
+                      endMode: e,
+                      hasNext: true,
+                      hasPrevious: true,
+                      onPlayPause: () {},
+                      onNext: () {},
+                      onPrevious: () {},
+                      onCycleEndMode: () {},
+                      onSeek: (_) {},
+                      onClose: () {},
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ));
-      await t.pump();
-      await _shot(t, k, 'listen_bar_$mode');
-    });
+        ));
+        await t.pump();
+        await _shot(t, k, 'listen_bar_${e.name}_$mode');
+      });
+    }
   }
 }
