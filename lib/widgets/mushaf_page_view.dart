@@ -14425,45 +14425,58 @@ class _QcfBodyState extends State<_QcfBody> {
   Widget _banner(BuildContext ctx, int n, double maxH) {
     final dark = Theme.of(ctx).brightness == Brightness.dark;
     return LayoutBuilder(builder: (ctx, c) {
-      // The arabesque frame keeps its own proportions; fit it inside the band slot.
-      final w = math.min(c.maxWidth, maxH * _kFrameAspect);
-      final h = w / _kFrameAspect;
+      final w = c.maxWidth;
+      final h = math.max(24.0, math.min(w / _kBandAspect, maxH));
       return Center(
         child: SizedBox(
           width: w,
           height: h,
-          child: Stack(alignment: Alignment.center, children: [
-            Positioned.fill(
-              child: ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                    dark ? kGold : const Color(0xFFB0863A), BlendMode.srcIn),
-                child: Image(
-                    image: MushafFrame.image,
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.high,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-              ),
-            ),
-            SizedBox(
-              width: w * .30,
-              height: h * .60,
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: Text(
-                  _surahNameTashkeel(QuranRepository.surahs[n - 1].name),
-                  textDirection: TextDirection.rtl,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontWeight: FontWeight.w700,
-                    fontSize: h * 0.52,
-                    height: 1.05,
-                    color: dark ? Colors.white : const Color(0xFF3A2C10),
-                  ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image(
+                  image: MushafFrame.band(dark),
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal:
+                        w * (MushafFrame.debugBandLicensed ? 0.245 : 0.345),
+                    vertical:
+                        h * (MushafFrame.debugBandLicensed ? 0.075 : 0.10)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Transform.translate(
+                      offset: Offset(
+                          0,
+                          MushafFrame.debugBandLicensed
+                              ? h * kBandNudge[n - 1]
+                              : 0),
+                      child: Text(
+                        MushafFrame.debugBandLicensed
+                            ? n.toString().padLeft(3, '0')
+                            : _surahNameTashkeel(
+                                QuranRepository.surahs[n - 1].name),
+                        textDirection: TextDirection.rtl,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: MushafFrame.debugBandLicensed
+                              ? 'SuraNames'
+                              : 'Amiri',
+                          fontWeight: MushafFrame.debugBandLicensed
+                              ? FontWeight.w400
+                              : FontWeight.w700,
+                          fontSize: MushafFrame.debugBandLicensed
+                              ? h * 1.30
+                              : h * 0.52,
+                          height: 1.05,
+                          color: dark ? Colors.white : const Color(0xFF3A2C10),
+                        ),
+                      )),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       );
     });
