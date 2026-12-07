@@ -1259,47 +1259,47 @@ class ListenLibrary {
         ],
       );
 
-  static final shaban_sayyad = _mushaf('shaban-sayyad', 'شعبان الصياد', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('shaban-sayyad', 'r1'));
+  static final shaban_sayyad = _mushaf('shaban-sayyad', 'شعبان الصياد', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('shaban-sayyad', 'r1'));
 
-  static final abdulbasit_warsh = _mushaf('abdulbasit-warsh', 'عبد الباسط عبد الصمد', 'المصحف المرتل', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdulbasit-abdulsamad', 'r2'));
+  static final abdulbasit_warsh = _mushaf('abdulbasit-warsh', 'عبد الباسط عبد الصمد', 'القرآن — السور الكاملة', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdulbasit-abdulsamad', 'r2'));
 
-  static final abdullah_kamel = _mushaf('abdullah-kamel', 'عبد الله كامل', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdullah-kamel', 'r1'));
+  static final abdullah_kamel = _mushaf('abdullah-kamel', 'عبد الله كامل', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdullah-kamel', 'r1'));
 
-  static final muhammad_luhaidan = _mushaf('muhammad-luhaidan', 'محمد اللحيدان', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('muhammad-luhaidan', 'r1'));
+  static final muhammad_luhaidan = _mushaf('muhammad-luhaidan', 'محمد اللحيدان', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('muhammad-luhaidan', 'r1'));
 
-  static final wadee_yamani = _mushaf('wadee-yamani', 'وديع اليمني', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('wadee-yamani', 'r1'));
+  static final wadee_yamani = _mushaf('wadee-yamani', 'وديع اليمني', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('wadee-yamani', 'r1'));
 
-  static final haitham_dukhain = _mushaf('haitham-dukhain', 'هيثم الدخين', 'تلاوة مميزة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'تلاوة مميّزة', _cdn('haitham-dukhain', 'r1'));
+  static final haitham_dukhain = _mushaf('haitham-dukhain', 'هيثم الدخين', 'القرآن — السور الكاملة · تلاوة مميزة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'تلاوة مميّزة', _cdn('haitham-dukhain', 'r1'));
 
-  static final muhammad_ayyub_murattal = _mushaf('muhammad-ayyub-murattal', 'محمد أيوب', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('muhammad-ayyub', 'r1'));
+  static final muhammad_ayyub_murattal = _mushaf('muhammad-ayyub-murattal', 'محمد أيوب', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('muhammad-ayyub', 'r1'));
 
-  static final muhammad_ayyub_tilawa = _mushaf('muhammad-ayyub-tilawa', 'محمد أيوب', 'تلاوة مميزة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'تلاوة مميّزة', _cdn('muhammad-ayyub', 'r2'));
+  static final muhammad_ayyub_tilawa = _mushaf('muhammad-ayyub-tilawa', 'محمد أيوب', 'القرآن — السور الكاملة · تلاوة مميزة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'تلاوة مميّزة', _cdn('muhammad-ayyub', 'r2'));
 
-  static final badr_turki = _mushaf('badr-turki', 'بدر التركي', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('badr-turki', 'r1'));
+  static final badr_turki = _mushaf('badr-turki', 'بدر التركي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('badr-turki', 'r1'));
 
-  static final khalid_jalil = _mushaf('khalid-jalil', 'خالد الجليل', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('khalid-jalil', 'r1'));
+  static final khalid_jalil = _mushaf('khalid-jalil', 'خالد الجليل', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('khalid-jalil', 'r1'));
 
-  static final raad_kurdi = _mushaf('raad-kurdi', 'رعد محمد الكردي', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('raad-kurdi', 'r1'));
+  static final raad_kurdi = _mushaf('raad-kurdi', 'رعد محمد الكردي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('raad-kurdi', 'r1'));
 
-  static final younes_souilass = _mushaf('younes-souilass', 'يونس اسويلص', 'المصحف المرتل', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('younes-souilass', 'r1'));
+  static final younes_souilass = _mushaf('younes-souilass', 'يونس اسويلص', 'القرآن — السور الكاملة', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('younes-souilass', 'r1'));
 
-  static final abdelaziz_sheim = _mushaf('abdelaziz-sheim', 'عبد العزيز سحيم', 'المصحف المرتل', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdelaziz-sheim', 'r1'));
+  static final abdelaziz_sheim = _mushaf('abdelaziz-sheim', 'عبد العزيز سحيم', 'القرآن — السور الكاملة', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdelaziz-sheim', 'r1'));
 
-  static final hazza_balushi = _mushaf('hazza-balushi', 'هزاع البلوشي', 'المصحف المرتل', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('hazza-balushi', 'r1'));
+  static final hazza_balushi = _mushaf('hazza-balushi', 'هزاع البلوشي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('hazza-balushi', 'r1'));
 
-  static final salah_aljamal = _numbered('salah-aljamal', 'صلاح الجمل', 'المصحف المرتل', 'حفص عن عاصم', 'salah-aljamal', 'المصحف المرتل', <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);
+  static final salah_aljamal = _numbered('salah-aljamal', 'صلاح الجمل', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'salah-aljamal', 'المصحف المرتل', <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);
 
-  static final abu_al_aynayn_shaisha = _numbered('abu-al-aynayn-shaisha', 'أبو العينين شعيشع', 'المصحف المرتل', 'تسجيلات أرشيف الإنترنت', 'abu-al-aynayn-shaisha', 'المصحف المرتل', <int>[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 26, 28, 29, 30, 33, 42, 43, 47, 48, 51, 52, 53, 54, 55, 57, 69, 87, 94, 95, 96, 97, 106]);
+  static final abu_al_aynayn_shaisha = _numbered('abu-al-aynayn-shaisha', 'أبو العينين شعيشع', 'القرآن — السور الكاملة', 'تسجيلات أرشيف الإنترنت', 'abu-al-aynayn-shaisha', 'المصحف المرتل', <int>[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 26, 28, 29, 30, 33, 42, 43, 47, 48, 51, 52, 53, 54, 55, 57, 69, 87, 94, 95, 96, 97, 106]);
 
-  static final abdul_fattah_al_shashai = _numbered('abdul-fattah-al-shashai', 'عبد الفتاح الشعشاعي', 'المصحف المرتل', 'تسجيلات أرشيف الإنترنت', 'abdul-fattah-al-shashai', 'المصحف المرتل', <int>[2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 30, 32, 33, 35, 39, 44, 45, 48, 52, 56, 58, 61, 81, 82, 90, 97, 98, 106]);
+  static final abdul_fattah_al_shashai = _numbered('abdul-fattah-al-shashai', 'عبد الفتاح الشعشاعي', 'القرآن — السور الكاملة', 'تسجيلات أرشيف الإنترنت', 'abdul-fattah-al-shashai', 'المصحف المرتل', <int>[2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 30, 32, 33, 35, 39, 44, 45, 48, 52, 56, 58, 61, 81, 82, 90, 97, 98, 106]);
 
-  static final sayyid_saeed = _numbered('sayyid-saeed', 'سيد سعيد', 'المصحف المرتل', 'تسجيلات أرشيف الإنترنت', '019_20221105', 'المصحف المرتل', <int>[1, 2, 3, 4, 5, 6, 12, 14, 17, 18, 19, 20, 23, 25, 30, 32, 33, 35, 36, 39, 49, 50, 55, 59, 66, 69, 73, 85, 86, 87, 89, 90, 91, 92, 93, 97, 99, 108]);
+  static final sayyid_saeed = _numbered('sayyid-saeed', 'سيد سعيد', 'القرآن — السور الكاملة', 'تسجيلات أرشيف الإنترنت', '019_20221105', 'المصحف المرتل', <int>[1, 2, 3, 4, 5, 6, 12, 14, 17, 18, 19, 20, 23, 25, 30, 32, 33, 35, 36, 39, 49, 50, 55, 59, 66, 69, 73, 85, 86, 87, 89, 90, 91, 92, 93, 97, 99, 108]);
 
-  static final hamdi_al_zamil = _numbered('hamdi-al-zamil', 'حمدي محمود الزامل', 'المصحف المرتل', 'تسجيلات أرشيف الإنترنت', 'hamdi-mahmoud-al-zamil', 'المصحف المرتل', <int>[2, 3, 4, 5, 6, 8, 11, 12, 14, 16, 18, 19, 20, 21, 26, 28, 30, 31, 33, 35, 36, 39, 41, 42, 43, 47, 48, 53, 61, 66, 76, 78, 86, 87]);
+  static final hamdi_al_zamil = _numbered('hamdi-al-zamil', 'حمدي محمود الزامل', 'القرآن — السور الكاملة', 'تسجيلات أرشيف الإنترنت', 'hamdi-mahmoud-al-zamil', 'المصحف المرتل', <int>[2, 3, 4, 5, 6, 8, 11, 12, 14, 16, 18, 19, 20, 21, 26, 28, 30, 31, 33, 35, 36, 39, 41, 42, 43, 47, 48, 53, 61, 66, 76, 78, 86, 87]);
 
-  static final kamel_al_bahtimi = _numbered('kamel-al-bahtimi', 'كامل يوسف البهتيمي', 'المصحف المرتل', 'تسجيلات أرشيف الإنترنت', 'kamel-yousef-al-bahtimi', 'المصحف المرتل', <int>[2, 3, 6, 7, 9, 13, 14, 16, 17, 18, 19, 21, 22, 26, 28, 42, 48, 57, 59, 61, 68, 70, 78, 86, 90, 91]);
+  static final kamel_al_bahtimi = _numbered('kamel-al-bahtimi', 'كامل يوسف البهتيمي', 'القرآن — السور الكاملة', 'تسجيلات أرشيف الإنترنت', 'kamel-yousef-al-bahtimi', 'المصحف المرتل', <int>[2, 3, 6, 7, 9, 13, 14, 16, 17, 18, 19, 21, 22, 26, 28, 42, 48, 57, 59, 61, 68, 70, 78, 86, 90, 91]);
 
-  static final muhammad_shabeeb = _numbered('muhammad-shabeeb', 'محمد أحمد شبيب', 'المصحف المرتل', 'تسجيلات أرشيف الإنترنت', 'muhammad-ahmad-shabeeb', 'المصحف المرتل', <int>[2, 4, 7, 10, 27, 33, 37, 39, 56, 57, 73, 75, 78, 79, 91, 93, 112]);
+  static final muhammad_shabeeb = _numbered('muhammad-shabeeb', 'محمد أحمد شبيب', 'القرآن — السور الكاملة', 'تسجيلات أرشيف الإنترنت', 'muhammad-ahmad-shabeeb', 'المصحف المرتل', <int>[2, 4, 7, 10, 27, 33, 37, 39, 56, 57, 73, 75, 78, 79, 91, 93, 112]);
 
 
   // ─── تلاوات ──────────────────────────────────────────────────────────────────
@@ -4375,17 +4375,17 @@ class ListenLibrary {
     "يس 1-83 نادرة جدا بجودة عالية|https://archive.org/download/aaaaaa15a9-1-70ssss/228%20-%20%20-%20--%D9%8A%D8%B3%201-83%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%AC%D8%AF%D8%A7%20%D8%A8%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9.mp3",
   ];
 
-  static final shaisha_talawat = _talawat('shaisha-talawat', 'أبو العينين شعيشع', 'تلاوات', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net وأرشيف الإنترنت', 'https://tilawah.net/authors/abo-alaaynyn-shaayshaa', shaisha_talawat_rows);
+  static final shaisha_talawat = _talawat('shaisha-talawat', 'أبو العينين شعيشع', 'تلاوات نادرة من محافل الشيخ أبو العينين شعيشع', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net وأرشيف الإنترنت', 'https://tilawah.net/authors/abo-alaaynyn-shaayshaa', shaisha_talawat_rows);
 
-  static final shashai_talawat = _talawat('shashai-talawat', 'عبد الفتاح الشعشاعي', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/a-195aaaaaaaaa5', shashai_talawat_rows);
+  static final shashai_talawat = _talawat('shashai-talawat', 'عبد الفتاح الشعشاعي', 'تلاوات نادرة من محافل الشيخ عبد الفتاح الشعشاعي', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/a-195aaaaaaaaa5', shashai_talawat_rows);
 
-  static final bahtimi_talawat = _talawat('bahtimi-talawat', 'كامل يوسف البهتيمي', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/ALKABBAH.COM-KAMEL-BAHTIMY', bahtimi_talawat_rows);
+  static final bahtimi_talawat = _talawat('bahtimi-talawat', 'كامل يوسف البهتيمي', 'تلاوات نادرة من محافل الشيخ كامل يوسف البهتيمي', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/ALKABBAH.COM-KAMEL-BAHTIMY', bahtimi_talawat_rows);
 
-  static final zamil_talawat = _talawat('zamil-talawat', 'حمدي محمود الزامل', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Hamdi-Zamil_uP_bY_mUSLEm', zamil_talawat_rows);
+  static final zamil_talawat = _talawat('zamil-talawat', 'حمدي محمود الزامل', 'تلاوات نادرة من محافل الشيخ حمدي محمود الزامل', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Hamdi-Zamil_uP_bY_mUSLEm', zamil_talawat_rows);
 
-  static final shabeeb_talawat = _talawat('shabeeb-talawat', 'محمد أحمد شبيب', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Mohammad_Ahmad_Chbib_uP_bY_mUSLEm', shabeeb_talawat_rows);
+  static final shabeeb_talawat = _talawat('shabeeb-talawat', 'محمد أحمد شبيب', 'تلاوات نادرة من محافل الشيخ محمد أحمد شبيب', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Mohammad_Ahmad_Chbib_uP_bY_mUSLEm', shabeeb_talawat_rows);
 
-  static final omran_talawat = _talawat('omran-talawat', 'محمد عمران', 'تلاوات', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net', 'https://tilawah.net/authors/mhmd-aamran', omran_talawat_rows);
+  static final omran_talawat = _talawat('omran-talawat', 'محمد عمران', 'تلاوات نادرة من محافل الشيخ محمد عمران', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net', 'https://tilawah.net/authors/mhmd-aamran', omran_talawat_rows);
 
 
 
@@ -6810,6 +6810,112 @@ class ListenLibrary {
       'تلاوة — tilawah.net', 'تلاوة — tilawah.net', 'https://tilawah.net', mustafa_ismail_mahafil_rows);
 
 
+  static const List<String> sayyid_saeed_mahafil_rows = <String>[
+    "وَاتْلُ عَلَيْهِمْ نَبَأَ ابْنَيْ آدَمَ بِالْحَقِّ|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/shorts_202411/20--%D9%88%D8%A7%D8%AA%D9%84%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%20%D9%86%D8%A8%D8%A3%20%D8%A7%D8%A8%D9%86%D9%8A%20%D8%A7%D8%AF%D9%85%20-%20%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D8%AF%D8%A9%20-%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF.mp3",
+    "القصص|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/45--%D8%A7%D9%84%D9%82%D8%B5%D8%B5.mp3",
+    "الروم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/37--%D8%A7%D9%84%D8%B1%D9%88%D9%85.mp3",
+    "الروم (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/36--%D8%A7%D9%84%D8%B1%D9%88%D9%85%20%282%29.mp3",
+    "الحشر والحاقة والنازعات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/35--%D8%A7%D9%84%D8%AD%D8%B4%D8%B1%20%D9%88%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D9%87%20%D9%88%D8%A7%D9%84%D9%86%D8%A7%D8%B2%D8%B9%D8%A7%D8%AA%20%D8%B9%D8%A7%D9%851977.mp3",
+    "الحجرات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/34--%D8%A7%D9%84%D8%AD%D8%AC%D8%B1%D8%A7%D8%AA.mp3",
+    "الحج والمؤمنون|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/33--%D8%A7%D9%84%D8%AD%D8%AC%20%D9%88%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86.mp3",
+    "الحاقة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/32--%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D8%A9.mp3",
+    "التحريم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/31--%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D9%85.mp3",
+    "الفتح|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/38--%D8%A7%D9%84%D9%81%D8%AA%D8%AD.mp3",
+    "الفجر والضحى والإنشراح والتين والعلق|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/39--%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%88%D8%A7%D9%84%D8%B6%D8%AD%D9%89%20%D9%88%D8%A7%D9%84%D8%A5%D9%86%D8%B4%D8%B1%D8%A7%D8%AD%20%D9%88%D8%A7%D9%84%D8%AA%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%B9%D9%84%D9%82.mp3",
+    "أخر الزمر وأول غافر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/4--%D8%A3%D8%AE%D8%B1%20%D8%A7%D9%84%D8%B2%D9%85%D8%B1%20%D9%88%D8%A3%D9%88%D9%84%20%D8%BA%D8%A7%D9%81%D8%B1%201989.mp3",
+    "الفرقان 2|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/40--%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86%202.mp3",
+    "الفرقان 3|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/41--%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86%203.mp3",
+    "الفرقان|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/42--%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86.mp3",
+    "القصص (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/43--%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%282%29.mp3",
+    "القصص|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/44--%D8%A7%D9%84%D9%82%D8%B5%D8%B5%201979.mp3",
+    "القيامة والفجر والهمزة وقريش|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/46--%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9%20%D9%88%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%88%D8%A7%D9%84%D9%87%D9%85%D8%B2%D8%A9%20%D9%88%D9%82%D8%B1%D9%8A%D8%B4%20%D8%B9%D8%A7%D9%85%201999.mp3",
+    "الكهف ومريم 2|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/47--%D8%A7%D9%84%D9%83%D9%87%D9%81%20%D9%88%D9%85%D8%B1%D9%8A%D9%85%202.mp3",
+    "الكهف ومريم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/48--%D8%A7%D9%84%D9%83%D9%87%D9%81%20%D9%88%D9%85%D8%B1%D9%8A%D9%85%201999.mp3",
+    "المائدة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/49--%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D8%AF%D8%A9.mp3",
+    "آخر النحل والإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/5--%D8%A2%D8%AE%D8%B1%20%D8%A7%D9%84%D9%86%D8%AD%D9%84%20%D9%88%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1.mp3",
+    "المزمل والفجر وقصار السور عام|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/50--%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84%20%D9%88%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%88%D9%82%D8%B5%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B3%D9%88%D8%B1%20%20%D8%B9%D8%A7%D9%85%201981.mp3",
+    "المزمل والقيامة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/51--%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84%20%D9%88%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9.mp3",
+    "النجم والقمر والرحمن (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/52--%D8%A7%D9%84%D9%86%D8%AC%D9%85%20%D9%88%D8%A7%D9%84%D9%82%D9%85%D8%B1%20%D9%88%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%282%29.mp3",
+    "النجم والقمر والرحمن|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/53--%D8%A7%D9%84%D9%86%D8%AC%D9%85%20%D9%88%D8%A7%D9%84%D9%82%D9%85%D8%B1%20%D9%88%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86.mp3",
+    "النحل والإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/54--%D8%A7%D9%84%D9%86%D8%AD%D9%84%20%D9%88%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1%201999.mp3",
+    "النحل|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/55--%D8%A7%D9%84%D9%86%D8%AD%D9%84.mp3",
+    "النساء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/56--%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1%20%D8%B9%D8%A7%D9%85%20%201990.mp3",
+    "طه|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/57--%D8%B7%D9%87.mp3",
+    "لقمان 8-17 والنصر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/96--%D9%84%D9%82%D9%85%D8%A7%D9%86%208-17%20%D9%88%D8%A7%D9%84%D9%86%D8%B5%D8%B1%20%EF%BD%9C%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%201998%20%EF%BD%9C%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%20%EF%BC%8A%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A3%D8%B5%D9%84%D9%8A%D8%A9%5BU3igrL9hSz8%5D%5BNAxNA%5D.mp3",
+    "القيامة وقريش|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/95--%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9%20%D9%88%D9%82%D8%B1%D9%8A%D8%B4%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BtPX19MNXXUU%5D%5BNAxNA%5D.mp3",
+    "القصص 83-88 والنصر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/94--%D8%A7%D9%84%D9%82%D8%B5%D8%B5%2083-88%20%D9%88%D8%A7%D9%84%D9%86%D8%B5%D8%B1%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A3%D8%B5%D9%84%D9%8A%D8%A9%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20%D8%B2%D9%86%D8%AC%D8%A7%D9%86%201998%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BjXDHfwYh8Gk%5D%5BNAxNA%5D.mp3",
+    "القصص 83-88 والفجر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/93--%D8%A7%D9%84%D9%82%D8%B5%D8%B5%2083-88%20%D9%88%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%202010%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BaVSAkUhRdJI%5D%5BNAxNA%5D.mp3",
+    "الفتح 27-29 والقدر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/92--%D8%A7%D9%84%D9%81%D8%AA%D8%AD%2027-29%20%D9%88%D8%A7%D9%84%D9%82%D8%AF%D8%B1%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BYLT1j7zO5Zc%5D%5BNAxNA%5D.mp3",
+    "الفتح 27-29|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/91--%D8%A7%D9%84%D9%81%D8%AA%D8%AD%2027-29%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5B_xnTwvPhcOg%5D%5BNAxNA%5D.mp3",
+    "ق والحجرات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/90--%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%B3%D9%88%D8%B1%D9%87%20%D9%82%20%D9%88%D8%A7%D9%84%D8%AD%D8%AC%D8%B1%D8%A7%D8%AA%5BbXjizGlVuUQ%5D%5BNAxNA%5D.mp3",
+    "آل عمران|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/9--%D8%A7%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86.mp3",
+    "الأنبياء 101-112 والبروج والنصر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/78--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20101-112%20%D9%88%D8%A7%D9%84%D8%A8%D8%B1%D9%88%D8%AC%20%D9%88%D8%A7%D9%84%D9%86%D8%B5%D8%B1%20-%20%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%85%D9%86%20%D9%84%D8%A8%D9%86%D8%A7%D9%86%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5Btab4NqW2oO4%5D%5BNAxNA%5D.mp3",
+    "الحشر 18- 24 والضحى والشرح والتين|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/88--%D8%A7%D9%84%D8%AD%D8%B4%D8%B1%2018-%2024%20%D9%88%D8%A7%D9%84%D8%B6%D8%AD%D9%89%20%D9%88%D8%A7%D9%84%D8%B4%D8%B1%D8%AD%20%D9%88%D8%A7%D9%84%D8%AA%D9%8A%D9%86%20-%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BFXTKZQ37rb0%5D%5BNAxNA%5D.mp3",
+    "الحجرات 12-13|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/87--%D8%A7%D9%84%D8%AD%D8%AC%D8%B1%D8%A7%D8%AA%2012-13%20%D9%85%D9%82%D8%B7%D8%B9%20%D9%85%D9%86%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BWjIj-jkpyS8%5D%5BNAxNA%5D.mp3",
+    "الحاقة كاملة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/86--%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D8%A9%20%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%D9%88%D8%B1%D8%A7%D8%A6%D8%B9%D8%A9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%20Quranic%20recitation%20with%20English%20translation%5B2K86BZR0wFg%5D%5BNAxNA%5D.mp3",
+    "الحاقة 1-52|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/85--%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D8%A9%201-52%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D8%B5%D9%88%D8%AA%D9%8A%D8%A9%20%D9%85%D9%86%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%DB%8C%D8%AF%20%D8%B3%D8%B9%DB%8C%D8%AF%5By9MTnsBYtMc%5D%5BNAxNA%5D.mp3",
+    "المزمل والتين والعلق|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/84--%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84%20%D9%88%D8%A7%D9%84%D8%AA%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%B9%D9%84%D9%82%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BtVQAmkxNC6U%5D%5BNAxNA%5D.mp3",
+    "البقرة 189-199|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/83--%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20189-199%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BptZ4HclF1_0%5D%5BNAxNA%5D.mp3",
+    "الأنبياء 101-112 والقدر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/82--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20101-112%20%D9%88%D8%A7%D9%84%D9%82%D8%AF%D8%B1%20-%20%D9%88%D8%B1%D8%A7%D8%A6%D8%B9%20%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BuV8IC3BTQ_0%5D%5BNAxNA%5D.mp3",
+    "الأنبياء 101-112 والقدر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/81--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20101-112%20%D9%88%D8%A7%D9%84%D9%82%D8%AF%D8%B1%20-%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A3%D8%B5%D9%84%D9%8A%D8%A9%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D8%AA%D8%A8%D8%B1%D9%8A%D8%B2%201998%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BcTjWV18qJs8%5D%5BNAxNA%5D.mp3",
+    "المؤمنون 1-19|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/80--%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86%201-19%20%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BRJaYmRCFjJ4%5D%5BNAxNA%5D.mp3",
+    "آل عمران|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/8--%D8%A7%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%201999.mp3",
+    "المزمل والنصر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/79--%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84%20%D9%88%D8%A7%D9%84%D9%86%D8%B5%D8%B1%20-%20%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%20%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%20-%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%5BV2ZzB3mJ038%5D%5BNAxNA%5D.mp3",
+    "النحل والإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/54--%D8%A7%D9%84%D9%86%D8%AD%D9%84%20%D9%88%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1%201999.mp3",
+    "التحريم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/31--%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D9%85.mp3",
+    "الحاقة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/32--%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D8%A9.mp3",
+    "الحج والمؤمنون|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/33--%D8%A7%D9%84%D8%AD%D8%AC%20%D9%88%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86.mp3",
+    "الحجرات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/34--%D8%A7%D9%84%D8%AD%D8%AC%D8%B1%D8%A7%D8%AA.mp3",
+    "الحشر والحاقة والنازعات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/35--%D8%A7%D9%84%D8%AD%D8%B4%D8%B1%20%D9%88%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D9%87%20%D9%88%D8%A7%D9%84%D9%86%D8%A7%D8%B2%D8%B9%D8%A7%D8%AA%20%D8%B9%D8%A7%D9%851977.mp3",
+    "الروم (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/36--%D8%A7%D9%84%D8%B1%D9%88%D9%85%20%282%29.mp3",
+    "الروم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/37--%D8%A7%D9%84%D8%B1%D9%88%D9%85.mp3",
+    "الفتح|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/38--%D8%A7%D9%84%D9%81%D8%AA%D8%AD.mp3",
+    "الفجر والضحى والإنشراح والتين والعلق|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/39--%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%88%D8%A7%D9%84%D8%B6%D8%AD%D9%89%20%D9%88%D8%A7%D9%84%D8%A5%D9%86%D8%B4%D8%B1%D8%A7%D8%AD%20%D9%88%D8%A7%D9%84%D8%AA%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%B9%D9%84%D9%82.mp3",
+    "أخر الزمر وأول غافر|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/4--%D8%A3%D8%AE%D8%B1%20%D8%A7%D9%84%D8%B2%D9%85%D8%B1%20%D9%88%D8%A3%D9%88%D9%84%20%D8%BA%D8%A7%D9%81%D8%B1%201989.mp3",
+    "الفرقان 2|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/40--%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86%202.mp3",
+    "الفرقان 3|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/41--%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86%203.mp3",
+    "الفرقان|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/42--%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86.mp3",
+    "القصص|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/44--%D8%A7%D9%84%D9%82%D8%B5%D8%B5%201979.mp3",
+    "القصص (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/43--%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%282%29.mp3",
+    "النجم والقمر والرحمن|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/53--%D8%A7%D9%84%D9%86%D8%AC%D9%85%20%D9%88%D8%A7%D9%84%D9%82%D9%85%D8%B1%20%D9%88%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86.mp3",
+    "النجم والقمر والرحمن (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/52--%D8%A7%D9%84%D9%86%D8%AC%D9%85%20%D9%88%D8%A7%D9%84%D9%82%D9%85%D8%B1%20%D9%88%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%282%29.mp3",
+    "المزمل والقيامة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/51--%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84%20%D9%88%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9.mp3",
+    "المزمل والفجر وقصار السور عام|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/50--%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84%20%D9%88%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%88%D9%82%D8%B5%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B3%D9%88%D8%B1%20%20%D8%B9%D8%A7%D9%85%201981.mp3",
+    "آخر النحل والإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/5--%D8%A2%D8%AE%D8%B1%20%D8%A7%D9%84%D9%86%D8%AD%D9%84%20%D9%88%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1.mp3",
+    "الكهف ومريم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/48--%D8%A7%D9%84%D9%83%D9%87%D9%81%20%D9%88%D9%85%D8%B1%D9%8A%D9%85%201999.mp3",
+    "الكهف ومريم 2|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/47--%D8%A7%D9%84%D9%83%D9%87%D9%81%20%D9%88%D9%85%D8%B1%D9%8A%D9%85%202.mp3",
+    "القيامة والفجر والهمزة وقريش|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/46--%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9%20%D9%88%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%88%D8%A7%D9%84%D9%87%D9%85%D8%B2%D8%A9%20%D9%88%D9%82%D8%B1%D9%8A%D8%B4%20%D8%B9%D8%A7%D9%85%201999.mp3",
+    "القصص|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/45--%D8%A7%D9%84%D9%82%D8%B5%D8%B5.mp3",
+    "المائدة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/49--%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D8%AF%D8%A9.mp3",
+    "الأنبياء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/20--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20%D8%B9%D8%A7%D9%85%201989.mp3",
+    "إبراهيم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/2--%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85.mp3",
+    "الأنبياء (3)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/19--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20%283%29.mp3",
+    "الأنبياء (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/18--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20%282%29.mp3",
+    "الإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/17--%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1.mp3",
+    "الإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/16--%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1%201999.mp3",
+    "الإسراء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/15--%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1%201981.mp3",
+    "الإسراء - بدون جمهور|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/14--%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1%20-%20%D8%A8%D8%AF%D9%88%D8%AA%20%D8%AC%D9%85%D9%87%D9%88%D8%B1.mp3",
+    "الإسراء - الثمينينات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/13--%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1%20-%20%D8%A7%D9%84%D8%AB%D9%85%D9%8A%D9%86%D9%8A%D9%86%D8%A7%D8%AA.mp3",
+    "الأحزاب|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/12--%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8.mp3",
+    "الأحزاب|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/11--%D8%A7%D9%84%D8%A7%D8%AD%D8%B2%D8%A7%D8%A8.mp3",
+    "الأحزاب والنازعات والقدر والفاتحة وأول البقرة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/10--%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8%20%D9%88%D8%A7%D9%84%D9%86%D8%A7%D8%B2%D8%B9%D8%A7%D8%AA%20%D9%88%D8%A7%D9%84%D9%82%D8%AF%D8%B1%20%D9%88%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%D8%A9%20%D9%88%D8%A3%D9%88%D9%84%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20%D8%B9%D8%A7%D9%85%201993.mp3",
+    "الأنبياء والزمر وغافر والحاقة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/21--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20%D9%88%D8%A7%D9%84%D8%B2%D9%85%D8%B1%20%D9%88%D8%BA%D8%A7%D9%81%D8%B1%20%D9%88%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D9%87%201984.mp3",
+    "الأنبياء والقيامة والقصار - الثمانينات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/22--%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1%20%D9%88%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9%20%D9%88%D8%A7%D9%84%D9%82%D8%B5%D8%A7%D8%B1%20-%20%D8%A7%D9%84%D8%AB%D9%85%D8%A7%D9%86%D9%8A%D9%86%D8%A7%D8%AA.mp3",
+    "الأنبياء|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/23--%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1.mp3",
+    "الأنعام|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/24--%D8%A7%D9%84%D8%A3%D9%86%D8%B9%D8%A7%D9%85%201980.mp3",
+    "الأنعام|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/25--%D8%A7%D9%84%D8%A3%D9%86%D8%B9%D8%A7%D9%85%201990.mp3",
+    "الأنعام|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/26--%D8%A7%D9%84%D8%A3%D9%86%D8%B9%D8%A7%D9%85%20%D8%B9%D8%A7%D9%85%201980.mp3",
+    "البقرة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/27--%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%202003.mp3",
+    "البقرة وآل عمران في الثمانينات|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/28--%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20%D9%88%D8%A2%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AB%D9%85%D8%A7%D9%86%D9%8A%D9%86%D8%A7%D8%AA.mp3",
+    "البقرة|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/29--%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9.mp3",
+    "آخر البقرة وأول آل عمران|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/3--%D8%A2%D8%AE%D8%B1%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20%D9%88%D8%A3%D9%88%D9%84%20%D8%A2%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%20%D8%B9%D8%A7%D9%85%201989.mp3",
+    "التحريم (2)|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/30--%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D9%85%20%282%29.mp3",
+    "إبراهيم|https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/SAIDSAIIEDM3RAJ/1--%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%201997.mp3",
+  ];
+
+  static final sayyid_saeed_mahafil = _talawat('sayyid-saeed-mahafil', 'سيد سعيد', 'تلاوات نادرة من محافل الشيخ سيد سعيد',
+      'تلاوة — tilawah.net', 'تلاوة — tilawah.net', 'https://tilawah.net/authors/alsyd-saayd', sayyid_saeed_mahafil_rows);
+
   /// Order is the owner's: علي جابر، then المنشاوي، then عبد الباسط and مصطفى
   /// إسماعيل, then the rest, the numbered mushafs before the تلاوات.
   static final List<ListenCollection> all = <ListenCollection>[
@@ -6849,6 +6955,7 @@ class ListenLibrary {
     zamil_talawat,
     shabeeb_talawat,
     omran_talawat,
+    sayyid_saeed_mahafil,
     minshawi_mahafil,
     abdulbasit_mahafil,
     mustafa_ismail_mahafil,
