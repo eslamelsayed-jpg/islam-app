@@ -57,7 +57,7 @@ class _ListenScreenState extends State<ListenScreen> {
         ),
         title: Text(c.sheikh, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w700)),
         subtitle: Text(
-          '${c.title} · ${arabicNum(c.tracks.length)} سورة',
+          '${c.title} · ${arabicNum(c.tracks.length)} ${c.clips ? 'تلاوة' : 'سورة'}',
           style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: cs.onSurface.withOpacity(.7)),
         ),
         trailing: const Icon(Icons.chevron_left),
