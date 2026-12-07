@@ -110,7 +110,10 @@ class _NotifTestTileState extends State<_NotifTestTile> {
     });
     final lines = <String>[];
     try {
+      // The ask, and then the system's own answer: the first only says what the
+      // dialog did, the second is whether notifications are actually allowed.
       final perm = await Notifications.ensureNotificationPermission();
+      final allowed = await Notifications.notificationsAllowed();
       final now = await Notifications.showNow(title: 'تجربة إشعار', body: 'إشعار فوري من التطبيق');
       final later = await Notifications.scheduleInSeconds(10, title: 'تجربة إشعار', body: 'إشعار بعد ١٠ ثوانٍ');
       final diag = await Notifications.diagnostics();
@@ -140,7 +143,7 @@ class _NotifTestTileState extends State<_NotifTestTile> {
         chanLine,
         verLine,
         buildLine,
-        'إذن الإشعارات: ${perm == true ? 'ممنوح' : perm == false ? 'مرفوض' : 'تعذر الطلب'}',
+        'إذن الإشعارات: ${allowed == true ? 'ممنوح' : allowed == false ? 'ممنوع' : 'غير معروف'} (الطلب: ${perm == true ? 'تم' : perm == false ? 'رُفض' : 'تعذر'})',
         'إشعار فوري: ${now ? 'تم' : 'فشل'}',
         'بعد ١٠ ثوانٍ: ${later ? 'تمت الجدولة' : 'فشل'}',
         // Whether the background audio service is up, and which channel its
