@@ -35,9 +35,26 @@ class Notifications {
   /// service then finds the channel already there and posts its media
   /// notification into it, which is what makes it surface instead of sitting
   /// quietly in the shade.
-  static const listenChannelId = 'app.islam.quran_app.listen_v2';
+  // A third, brand-new id on purpose. Android never changes a channel's
+  // importance once the channel exists on the device, and the two earlier ids
+  // were created by audio_service itself at IMPORTANCE_LOW on his phone, so
+  // reusing either of them would keep the silent behaviour no matter what this
+  // app asks for. This id has never existed anywhere.
+  static const listenChannelId = 'app.islam.quran_app.nowplaying_v3';
   static const listenChannelName = 'الاستماع فقط';
   static const listenChannelDesc = 'مشغّل التلاوات وأزراره من خارج التطبيق';
+
+  /// Our own ongoing card for the listening section, separate from the media
+  /// card audio_service posts. Android shows a media card in the media area of
+  /// the shade and often suppresses its heads-up, so visibility is carried by
+  /// this one instead: it is posted when playback starts, updated when the track
+  /// changes, and cancelled only when playback stops or the app is closed.
+  static const listenStatusChannelId = 'app.islam.quran_app.listen_status';
+  static const listenStatusChannelName = 'الاستماع';
+  static const listenStatusChannelDesc = 'بطاقة التشغيل التي تبقى ما دام التطبيق يعمل';
+
+  /// Fixed id, so posting again updates the same card instead of stacking them.
+  static const _listenStatusId = 9500;
 
   /// Set once the first-open permission prompt has been answered.
   static const _askedKey = 'notif_permission_asked';
@@ -90,6 +107,20 @@ class Notifications {
       lastError = 'channel: $e';
       debugPrint('notification channel failed: $e');
     }
+    // The status card's channel, created at the same high importance.
+    try {
+      await _android?.createNotificationChannel(const AndroidNotificationChannel(
+        listenStatusChannelId,
+        listenStatusChannelName,
+        description: listenStatusChannelDesc,
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+      ));
+    } catch (e) {
+      lastError = 'listen status channel: $e';
+      debugPrint('listen status channel failed: $e');
+    }
     // The listen channel has to exist before AudioService.init() (main.dart),
     // because audio_service would otherwise create it at IMPORTANCE_LOW and it
     // could never be raised afterwards.
@@ -99,6 +130,9 @@ class Notifications {
         listenChannelName,
         description: listenChannelDesc,
         importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        showBadge: true,
       ));
     } catch (e) {
       lastError = 'listen channel: $e';
@@ -244,6 +278,28 @@ class Notifications {
     ),
   );
 
+  /// The status card's own details: high importance, an explicit monochrome
+  /// small icon, ongoing, and onlyAlertOnce so a track change updates the text
+  /// without buzzing again.
+  static const _statusDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      listenStatusChannelId,
+      listenStatusChannelName,
+      channelDescription: listenStatusChannelDesc,
+      importance: Importance.max,
+      priority: Priority.high,
+      icon: 'ic_stat_listen',
+      ongoing: true,
+      autoCancel: false,
+      onlyAlertOnce: true,
+      showWhen: false,
+      playSound: false,
+      enableVibration: false,
+      category: AndroidNotificationCategory.service,
+      visibility: NotificationVisibility.public,
+    ),
+  );
+
   /// The one place that talks to zonedSchedule. Reminders and the settings test
   /// button both come through here, so the test proves the real path.
   static Future<bool> _scheduleAt(
@@ -374,6 +430,36 @@ class Notifications {
     }
     if (lastError != null) b.writeln('last error: $lastError');
     return b.toString();
+  }
+
+  /// The ongoing «جاري الاستماع» card. Ongoing and not auto-cancelled, so it
+  /// cannot be swiped away and it stays through pausing and through the app
+  /// going to the background. Tapping it opens the app.
+  static Future<bool> showListenStatus({required String text}) async {
+    try {
+      await init();
+      if (!_ready) {
+        lastError ??= 'plugin not initialized';
+        return false;
+      }
+      await _plugin.show(_listenStatusId, 'جاري الاستماع', text, _statusDetails);
+      return true;
+    } catch (e) {
+      lastError = 'listen status: $e';
+      debugPrint('listen status failed: $e');
+      return false;
+    }
+  }
+
+  /// Removes the status card: playback stopped, or the app is closing.
+  static Future<void> cancelListenStatus() async {
+    try {
+      await init();
+      await _plugin.cancel(_listenStatusId);
+    } catch (e) {
+      lastError = 'listen status cancel: $e';
+      debugPrint('listen status cancel failed: $e');
+    }
   }
 
   static Future<void> cancel(int id) async {
