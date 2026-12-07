@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/config.dart';
 import '../core/notifications.dart';
@@ -113,7 +114,32 @@ class _NotifTestTileState extends State<_NotifTestTile> {
       final now = await Notifications.showNow(title: 'تجربة إشعار', body: 'إشعار فوري من التطبيق');
       final later = await Notifications.scheduleInSeconds(10, title: 'تجربة إشعار', body: 'إشعار بعد ١٠ ثوانٍ');
       final diag = await Notifications.diagnostics();
+      // The literal result of posting the status card, and what Android says
+      // about its channel. This is the evidence a screenshot carries: it says
+      // whether the post itself succeeded and whether the channel on this device
+      // is the one the app created.
+      final card = await Notifications.showListenStatus(text: 'تجربة من الإعدادات');
+      final cardLine = card
+          ? 'البطاقة: اتعملت (تُزال بعد ١٠ ثوانٍ)'
+          : 'البطاقة: فشلت — ${Notifications.lastStatusError ?? 'بلا سبب'}';
+      if (card) {
+        Future.delayed(const Duration(seconds: 10), Notifications.cancelListenStatus);
+      }
+      final chanLine = 'قناة البطاقة: ${await Notifications.statusChannelReport()}';
+      String verLine;
+      try {
+        final info = await PackageInfo.fromPlatform();
+        verLine = 'الإصدار: ${info.version} (${info.buildNumber})';
+      } catch (e) {
+        verLine = 'الإصدار: خطأ $e';
+      }
+      const commit = String.fromEnvironment('COMMIT', defaultValue: '');
+      final buildLine = 'البناء: ${commit.isEmpty ? 'بدون وسم (لا COMMIT في البناء)' : commit}';
       lines.addAll([
+        cardLine,
+        chanLine,
+        verLine,
+        buildLine,
         'إذن الإشعارات: ${perm == true ? 'ممنوح' : perm == false ? 'مرفوض' : 'تعذر الطلب'}',
         'إشعار فوري: ${now ? 'تم' : 'فشل'}',
         'بعد ١٠ ثوانٍ: ${later ? 'تمت الجدولة' : 'فشل'}',
