@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'core/config.dart';
+import 'core/notifications.dart';
 import 'data/app_state.dart';
 import 'data/audio_store.dart';
 import 'data/khatma_state.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
     listenAudio = null;
   }
   runApp(const QuranApp());
+  // Notification permission, asked on first open once the splash is on screen.
+  WidgetsBinding.instance.addPostFrameCallback((_) => Notifications.askOnFirstOpen());
 }
 
 class QuranApp extends StatelessWidget {
