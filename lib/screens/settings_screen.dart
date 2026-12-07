@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/config.dart';
+import '../core/notifications.dart';
 import '../main.dart';
 import '../data/reciters.dart';
 import '../widgets/logo_mark.dart';
@@ -34,6 +35,7 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RemindersScreen())),
           ),
+          const _NotifTestTile(),
           ListTile(
             leading: const Icon(Icons.record_voice_over_outlined),
             title: const Text('القارئ'),
@@ -85,4 +87,63 @@ class SettingsScreen extends StatelessWidget {
               textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))),
         ]),
       );
+}
+
+/// "تجربة إشعار": fires one notification immediately and schedules one 10
+/// seconds out through the same zonedSchedule path the reminders use, then
+/// prints what the system said about each, plus the plugin's own state.
+class _NotifTestTile extends StatefulWidget {
+  const _NotifTestTile();
+  @override
+  State<_NotifTestTile> createState() => _NotifTestTileState();
+}
+
+class _NotifTestTileState extends State<_NotifTestTile> {
+  bool _running = false;
+  List<String> _lines = const [];
+
+  Future<void> _run() async {
+    setState(() {
+      _running = true;
+      _lines = const [];
+    });
+    final perm = await Notifications.ensureNotificationPermission();
+    final now = await Notifications.showNow(title: 'تجربة إشعار', body: 'إشعار فوري من التطبيق');
+    final later = await Notifications.scheduleInSeconds(10, title: 'تجربة إشعار', body: 'إشعار بعد ١٠ ثوانٍ');
+    final diag = await Notifications.diagnostics();
+    if (!mounted) return;
+    setState(() {
+      _running = false;
+      _lines = [
+        'إذن الإشعارات: ${perm == true ? 'ممنوح' : perm == false ? 'مرفوض' : 'تعذر الطلب'}',
+        'إشعار فوري: ${now ? 'تم' : 'فشل'}',
+        'بعد ١٠ ثوانٍ: ${later ? 'تمت الجدولة' : 'فشل'}',
+        ...diag.split('\n').where((l) => l.trim().isNotEmpty),
+      ];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ListTile(
+          leading: const Icon(Icons.notification_add_outlined),
+          title: const Text('تجربة إشعار'),
+          subtitle: const Text('إشعار فوري، وإشعار بعد ١٠ ثوانٍ، ونتيجة كل واحد'),
+          trailing: _running
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.play_arrow),
+          onTap: _running ? null : _run,
+        ),
+        if (_lines.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: SelectableText(_lines.join('\n'),
+                style: const TextStyle(fontSize: 12, height: 1.5)),
+          ),
+      ]);
 }
