@@ -6,6 +6,7 @@ import '../data/reciters.dart';
 import '../widgets/logo_mark.dart';
 import 'downloads_screen.dart';
 import 'listen_screen.dart';
+import 'reminders_screen.dart';
 import 'reciters_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -26,6 +27,13 @@ class SettingsScreen extends StatelessWidget {
           SwitchListTile(title: const Text('الوضع الداكن'), value: appState.dark, onChanged: appState.setDark),
           SwitchListTile(title: const Text('تمرير الصفحات عمودياً'), subtitle: const Text('بدلاً من التقليب الأفقي'),
               value: appState.readVertical, onChanged: appState.setVertical),
+          ListTile(
+            leading: const Icon(Icons.notifications_active_outlined),
+            title: const Text('التذكيرات'),
+            subtitle: const Text('تذكير الورد وأذكار اليوم'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RemindersScreen())),
+          ),
           ListTile(
             leading: const Icon(Icons.record_voice_over_outlined),
             title: const Text('القارئ'),
@@ -69,6 +77,12 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const Center(child: Text('النص: المصحف العثماني برواية حفص عن عاصم · ٦٠٤ صفحة\nالتفسير: التفسير الميسر',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey))),
+          const SizedBox(height: 8),
+          const Center(child: Text('خط علامات الآيات: مجمع الملك فهد لطباعة المصحف الشريف — KFGQPC Hafs Smart\nالخط مُضمَّن كما هو دون تعديل، ورخصته في ملف NOTICES-KFGQPC.txt',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))),
+          const SizedBox(height: 6),
+          const Center(child: Text('خطوط الصفحات: مؤسسة القرآن (Quran Foundation) — quran.foundation',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))),
         ]),
       );
 }
