@@ -88,7 +88,10 @@ class Notifications {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     );
     try {
-      await _plugin.initialize(settings);
+      await _plugin.initialize(
+        settings,
+        onDidReceiveNotificationResponse: _onResponse,
+      );
     } catch (e) {
       lastError = 'initialize: $e';
       debugPrint('notifications init failed: $e');
@@ -313,6 +316,14 @@ class Notifications {
       enableVibration: false,
       category: AndroidNotificationCategory.service,
       visibility: NotificationVisibility.public,
+      actions: <AndroidNotificationAction>[
+        AndroidNotificationAction(
+          listenStopActionId,
+          'إيقاف',
+          icon: DrawableResourceAndroidBitmap('ic_listen_stop'),
+          showsUserInterface: true,
+        ),
+      ],
     ),
   );
 
@@ -469,6 +480,38 @@ class Notifications {
     }
   }
 
+  /// The id the status card's «إيقاف» button reports back.
+  static const listenStopActionId = 'listen_stop';
+
+  /// Set once the audio handler exists: the card's stop button has to stop
+  /// playback, and playback lives in that handler, not in this class.
+  static Future<void> Function()? _onListenStop;
+
+  /// True when the button was pressed before the handler was wired (the app was
+  /// cold-started straight from the card), so the request is not dropped.
+  static bool _stopPending = false;
+
+  static void setListenStopHandler(Future<void> Function() stop) {
+    _onListenStop = stop;
+    if (_stopPending) {
+      _stopPending = false;
+      stop().ignore();
+    }
+  }
+
+  /// Every notification tap and action press comes through here. The card's own
+  /// «إيقاف» is the only action that does anything: it opens the app (so the
+  /// stop runs where the player lives) and asks for a stop.
+  static void _onResponse(NotificationResponse response) {
+    if (response.actionId != listenStopActionId) return;
+    final stop = _onListenStop;
+    if (stop == null) {
+      _stopPending = true;
+      return;
+    }
+    stop().ignore();
+  }
+
   /// The last status-card failure in the system's own words, cleared on the next
   /// success. The settings tile prints it verbatim, so a card that does not
   /// appear can never be a silent no-op.
@@ -493,6 +536,30 @@ class Notifications {
       lastStatusError = 'channels: $e';
       debugPrint('channel report failed: $e');
       return 'خطأ: $e';
+    }
+  }
+
+  /// The id audio_service gives its own media notification: AudioService.java
+  /// line 62, NOTIFICATION_ID = 1124. It cancels that notification only when the
+  /// platform stop actually runs (AudioService.stop -> deactivateMediaSession ->
+  /// cancel), and AudioService.onDestroy's own cancel is commented out in
+  /// 0.18.19. A process that dies before the platform stop leaves the card
+  /// behind, so the app cancels it by id as well.
+  static const mediaNotificationId = 1124;
+
+  /// Cancels both listening cards with nothing in front of them: no init(), no
+  /// await before the channel calls. The messages are posted before this method
+  /// returns, which is what matters on the swipe-out path, where the process can
+  /// be gone a moment later.
+  static void cancelListenCards() {
+    for (final id in const <int>[_listenStatusId, mediaNotificationId]) {
+      try {
+        _plugin.cancel(id).catchError((Object e) {
+          debugPrint('cancel $id failed: $e');
+        });
+      } catch (e) {
+        debugPrint('cancel $id failed: $e');
+      }
     }
   }
 

@@ -37,8 +37,10 @@ Future<void> main() async {
   // raised. init() is idempotent, so calling it here is free.
   await Notifications.init();
   // A card left behind by a previous session (the process was killed while a
-  // recording played) is cleared here, before anything can post a new one.
-  await Notifications.cancelListenStatus();
+  // recording played, or the app was swiped away and the cancel never landed)
+  // is cleared here, before anything can post a new one. Both cards: audio_service
+  // does not cancel its own notification unless its platform stop runs.
+  Notifications.cancelListenCards();
   try {
     final h = await AudioService.init(
       builder: () => ListenAudioHandler(),
@@ -62,6 +64,9 @@ Future<void> main() async {
     listenInitError = null;
     ListenPlayer.I.attach(h);
     _wireListenStatus(h);
+    // The status card's «إيقاف» button arrives as a notification action; only
+    // this handler can actually stop playback.
+    Notifications.setListenStopHandler(() => h.stop());
   } catch (e) {
     // Swallowing this left a play button that did nothing and said nothing.
     // It is recorded now and shown in the listening tab.

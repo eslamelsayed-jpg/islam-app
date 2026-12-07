@@ -9,4 +9,4 @@
      why the media card never appeared and the service never became foreground.
      tools:keep is read by the resource shrinker. This file must stay in res/raw. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_listen,@drawable/ic_listen_repeat,@drawable/ic_listen_repeat_off,@drawable/ic_listen_repeat_one" />
+    tools:keep="@drawable/ic_stat_listen,@drawable/ic_listen_repeat,@drawable/ic_listen_repeat_off,@drawable/ic_listen_repeat_one,@drawable/ic_listen_prev,@drawable/ic_listen_play,@drawable/ic_listen_pause,@drawable/ic_listen_next,@drawable/ic_listen_stop" />
