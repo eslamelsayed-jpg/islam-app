@@ -253,4 +253,12 @@ class ListenAudioHandler extends BaseAudioHandler {
     track = null;
     await super.stop();
   }
+
+  /// Swiping the app out of the recents list. Android tells the service the
+  /// task is gone; nothing else does: home, back and the lock button leave the
+  /// task in place, so the sound and the notification carry on. Going idle is
+  /// what makes audio_service stop the Android service and drop the
+  /// notification with it.
+  @override
+  Future<void> onTaskRemoved() => stop();
 }
