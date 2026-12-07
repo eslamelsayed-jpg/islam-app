@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../main.dart' show listenAudio, listenInitError;
 import '../data/listen_data.dart';
 import '../data/listen_store.dart';
 import '../data/quran_repository.dart' show arabicNum;
@@ -32,10 +33,39 @@ class _ListenScreenState extends State<ListenScreen> {
             'تسجيلات كاملة تُشغَّل كما هي، بلا تزامن مع الآيات، ويمكن تحميل كل تسجيل للاستماع دون إنترنت.',
             style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, height: 1.7, color: cs.onSurface.withOpacity(.7)),
           ),
+          if (listenAudio == null) _serviceNotice(context),
           const SizedBox(height: 12),
           for (final c in ListenLibrary.all) _card(context, c),
         ],
       ),
+    );
+  }
+
+  /// Shown only when the platform refused the background audio service: the
+  /// recordings cannot play then, and the reason is printed instead of leaving
+  /// every row looking like a button that does nothing.
+  Widget _serviceNotice(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cs.errorContainer.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          'التشغيل في الخلفية غير متاح على هذا الجهاز، ولن تعمل التلاوات هنا.',
+          style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.w700, color: cs.onErrorContainer),
+        ),
+        if (listenInitError != null) ...[
+          const SizedBox(height: 4),
+          SelectableText(
+            listenInitError!,
+            style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: cs.onErrorContainer.withValues(alpha: .8)),
+          ),
+        ],
+      ]),
     );
   }
 

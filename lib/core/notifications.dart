@@ -19,9 +19,25 @@ class Notifications {
   /// below records why it failed instead of only printing to the console.
   static String? lastError;
 
-  static const _channelId = 'reminders';
+  // A new id on purpose: a channel's importance can never be raised after it has
+  // been created, and the first one ('reminders') was created at default
+  // importance, so reminders landed silently in the shade. This one is created
+  // high, which is what makes the reminder pop up on screen.
+  static const _channelId = 'reminders_high';
   static const _channelName = 'التذكيرات';
   static const _channelDesc = 'تذكير الورد وأذكار اليوم';
+
+  /// The listen service's own channel.
+  ///
+  /// audio_service creates its channel with IMPORTANCE_LOW, and a channel's
+  /// importance can never be raised once it exists. So the app creates this
+  /// channel here, at high importance, before AudioService.init() runs: the
+  /// service then finds the channel already there and posts its media
+  /// notification into it, which is what makes it surface instead of sitting
+  /// quietly in the shade.
+  static const listenChannelId = 'app.islam.quran_app.listen_v2';
+  static const listenChannelName = 'الاستماع فقط';
+  static const listenChannelDesc = 'مشغّل التلاوات وأزراره من خارج التطبيق';
 
   /// Set once the first-open permission prompt has been answered.
   static const _askedKey = 'notif_permission_asked';
@@ -68,11 +84,25 @@ class Notifications {
         _channelId,
         _channelName,
         description: _channelDesc,
-        importance: Importance.defaultImportance,
+        importance: Importance.max,
       ));
     } catch (e) {
       lastError = 'channel: $e';
       debugPrint('notification channel failed: $e');
+    }
+    // The listen channel has to exist before AudioService.init() (main.dart),
+    // because audio_service would otherwise create it at IMPORTANCE_LOW and it
+    // could never be raised afterwards.
+    try {
+      await _android?.createNotificationChannel(const AndroidNotificationChannel(
+        listenChannelId,
+        listenChannelName,
+        description: listenChannelDesc,
+        importance: Importance.max,
+      ));
+    } catch (e) {
+      lastError = 'listen channel: $e';
+      debugPrint('listen notification channel failed: $e');
     }
     _ready = true;
   }
@@ -197,13 +227,20 @@ class Notifications {
     }
   }
 
+  /// High importance, high priority: sound, vibration and a heads-up popup, not
+  /// a quiet line in the shade. Every reminder and the test button post through
+  /// this one object, so there is no path left on the old silent channel.
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
       _channelName,
       channelDescription: _channelDesc,
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.public,
     ),
   );
 
