@@ -8,6 +8,9 @@ import 'package:timezone/timezone.dart' as tz;
 /// Everything is a repeating wall-clock time (DateTimeComponents.time), so the
 /// system re-fires it every day without the app running.
 class Notifications {
+  // Every public method here swallows its own failures and records them in
+  // [lastError]. This class is on the startup path (main() schedules the saved
+  // reminders before runApp), so a throw from it must never stop the app opening.
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
 
@@ -30,8 +33,24 @@ class Notifications {
 
   static Future<void> init() async {
     if (_ready) return;
-    tzdata.initializeTimeZones();
-    _useDeviceZone();
+    // Nothing in this method may throw. main() awaits Reminders.init() before
+    // runApp(), and that schedules through this class, so an exception here
+    // stopped the app from opening at all.
+    try {
+      tzdata.initializeTimeZones();
+    } catch (e) {
+      lastError = 'tz data: $e';
+      debugPrint('notifications tz data failed: $e');
+    }
+    try {
+      // tz.local throws until a location is set, and every time helper below
+      // reads it, so a usable default goes in before the device zone is matched.
+      tz.setLocalLocation(tz.UTC);
+      _useDeviceZone();
+    } catch (e) {
+      lastError = 'tz local: $e';
+      debugPrint('notifications tz local failed: $e');
+    }
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     );
@@ -86,8 +105,8 @@ class Notifications {
   /// The Android 13+ runtime notification permission. Returns the answer, or
   /// null when the call itself failed (recorded in [lastError]).
   static Future<bool?> ensureNotificationPermission() async {
-    await init();
     try {
+      await init();
       final granted = await _android?.requestNotificationsPermission();
       return granted ?? true;
     } catch (e) {
@@ -149,11 +168,33 @@ class Notifications {
     }
   }
 
+  /// "Now" in the local zone, or in UTC if the zone is not set yet. Never throws.
+  static tz.TZDateTime _nowLocal() {
+    try {
+      return tz.TZDateTime.now(tz.local);
+    } catch (e) {
+      debugPrint('notifications local zone not ready, using UTC: $e');
+      return tz.TZDateTime.from(DateTime.now(), tz.UTC);
+    }
+  }
+
+  /// The next time of day at [hour]:[minute], local. Never throws: if the zone
+  /// is not up yet it falls back to the device clock in UTC, which still gives
+  /// the system a valid instant.
   static tz.TZDateTime _next(int hour, int minute) {
-    final now = tz.TZDateTime.now(tz.local);
-    var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
-    return at;
+    try {
+      final now = tz.TZDateTime.now(tz.local);
+      var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+      if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+      return at;
+    } catch (e) {
+      lastError = 'next time: $e';
+      debugPrint('notifications _next fell back to UTC: $e');
+      final now = DateTime.now();
+      var at = DateTime(now.year, now.month, now.day, hour, minute);
+      if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+      return tz.TZDateTime.from(at, tz.UTC);
+    }
   }
 
   static const _details = NotificationDetails(
@@ -175,36 +216,43 @@ class Notifications {
     tz.TZDateTime when, {
     bool repeatDaily = false,
   }) async {
-    await init();
-    if (!_ready) {
-      lastError ??= 'plugin not initialized';
+    // This runs at startup through Reminders.apply(), so nothing may escape it.
+    try {
+      await init();
+      if (!_ready) {
+        lastError ??= 'plugin not initialized';
+        return false;
+      }
+      var mode = await _scheduleMode();
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          await _plugin.zonedSchedule(
+            id,
+            title,
+            body,
+            when,
+            _details,
+            androidScheduleMode: mode,
+            uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+            matchDateTimeComponents: repeatDaily ? DateTimeComponents.time : null,
+          );
+          lastError = null;
+          return true;
+        } catch (e) {
+          lastError = 'zonedSchedule($mode): $e';
+          debugPrint('schedule $id failed ($mode): $e');
+          // The system refused the exact alarm: schedule it inexactly instead of
+          // leaving the reminder with nothing behind it.
+          if (mode != AndroidScheduleMode.exactAllowWhileIdle) return false;
+          mode = AndroidScheduleMode.inexactAllowWhileIdle;
+        }
+      }
+      return false;
+    } catch (e) {
+      lastError = 'schedule: $e';
+      debugPrint('schedule $id threw: $e');
       return false;
     }
-    var mode = await _scheduleMode();
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        await _plugin.zonedSchedule(
-          id,
-          title,
-          body,
-          when,
-          _details,
-          androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: repeatDaily ? DateTimeComponents.time : null,
-        );
-        lastError = null;
-        return true;
-      } catch (e) {
-        lastError = 'zonedSchedule($mode): $e';
-        debugPrint('schedule $id failed ($mode): $e');
-        // The system refused the exact alarm: schedule it inexactly instead of
-        // leaving the reminder with nothing behind it.
-        if (mode != AndroidScheduleMode.exactAllowWhileIdle) return false;
-        mode = AndroidScheduleMode.inexactAllowWhileIdle;
-      }
-    }
-    return false;
   }
 
   static Future<bool> daily({
@@ -213,8 +261,16 @@ class Notifications {
     required String body,
     required int hour,
     required int minute,
-  }) =>
-      _scheduleAt(id, title, body, _next(hour, minute), repeatDaily: true);
+  }) async {
+    // The time is computed AFTER init(): the zone is not set before it, and
+    // reading tz.local first is what crashed the app on launch.
+    await init();
+    if (!_ready) {
+      lastError ??= 'plugin not initialized';
+      return false;
+    }
+    return _scheduleAt(id, title, body, _next(hour, minute), repeatDaily: true);
+  }
 
   /// One notification [seconds] from now, through the same path as a reminder.
   static Future<bool> scheduleInSeconds(
@@ -222,8 +278,14 @@ class Notifications {
     required String title,
     required String body,
     int id = 9001,
-  }) =>
-      _scheduleAt(id, title, body, tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds)));
+  }) async {
+    await init();
+    if (!_ready) {
+      lastError ??= 'plugin not initialized';
+      return false;
+    }
+    return _scheduleAt(id, title, body, _nowLocal().add(Duration(seconds: seconds)));
+  }
 
   /// Posts a notification right now (the settings test button).
   static Future<bool> showNow({
@@ -231,12 +293,12 @@ class Notifications {
     required String body,
     int id = 9000,
   }) async {
-    await init();
-    if (!_ready) {
-      lastError ??= 'plugin not initialized';
-      return false;
-    }
     try {
+      await init();
+      if (!_ready) {
+        lastError ??= 'plugin not initialized';
+        return false;
+      }
       await _plugin.show(id, title, body, _details);
       lastError = null;
       return true;
@@ -278,8 +340,8 @@ class Notifications {
   }
 
   static Future<void> cancel(int id) async {
-    await init();
     try {
+      await init();
       await _plugin.cancel(id);
     } catch (e) {
       lastError = 'cancel: $e';
