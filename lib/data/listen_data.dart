@@ -1317,6 +1317,7 @@ class ListenLibrary {
   static ListenCollection _talawat(
     String id,
     String sheikh,
+    String title,
     String subtitle,
     String sourceLabel,
     String sourceUrl,
@@ -1332,7 +1333,7 @@ class ListenLibrary {
     return ListenCollection(
       id: id,
       sheikh: sheikh,
-      title: 'تلاوات',
+      title: title,
       subtitle: subtitle,
       sourceLabel: sourceLabel,
       sourceUrl: sourceUrl,
@@ -4374,17 +4375,17 @@ class ListenLibrary {
     "يس 1-83 نادرة جدا بجودة عالية|https://archive.org/download/aaaaaa15a9-1-70ssss/228%20-%20%20-%20--%D9%8A%D8%B3%201-83%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%AC%D8%AF%D8%A7%20%D8%A8%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9.mp3",
   ];
 
-  static final shaisha_talawat = _talawat('shaisha-talawat', 'أبو العينين شعيشع', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net وأرشيف الإنترنت', 'https://tilawah.net/authors/abo-alaaynyn-shaayshaa', shaisha_talawat_rows);
+  static final shaisha_talawat = _talawat('shaisha-talawat', 'أبو العينين شعيشع', 'تلاوات', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net وأرشيف الإنترنت', 'https://tilawah.net/authors/abo-alaaynyn-shaayshaa', shaisha_talawat_rows);
 
-  static final shashai_talawat = _talawat('shashai-talawat', 'عبد الفتاح الشعشاعي', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/a-195aaaaaaaaa5', shashai_talawat_rows);
+  static final shashai_talawat = _talawat('shashai-talawat', 'عبد الفتاح الشعشاعي', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/a-195aaaaaaaaa5', shashai_talawat_rows);
 
-  static final bahtimi_talawat = _talawat('bahtimi-talawat', 'كامل يوسف البهتيمي', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/ALKABBAH.COM-KAMEL-BAHTIMY', bahtimi_talawat_rows);
+  static final bahtimi_talawat = _talawat('bahtimi-talawat', 'كامل يوسف البهتيمي', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/ALKABBAH.COM-KAMEL-BAHTIMY', bahtimi_talawat_rows);
 
-  static final zamil_talawat = _talawat('zamil-talawat', 'حمدي محمود الزامل', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Hamdi-Zamil_uP_bY_mUSLEm', zamil_talawat_rows);
+  static final zamil_talawat = _talawat('zamil-talawat', 'حمدي محمود الزامل', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Hamdi-Zamil_uP_bY_mUSLEm', zamil_talawat_rows);
 
-  static final shabeeb_talawat = _talawat('shabeeb-talawat', 'محمد أحمد شبيب', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Mohammad_Ahmad_Chbib_uP_bY_mUSLEm', shabeeb_talawat_rows);
+  static final shabeeb_talawat = _talawat('shabeeb-talawat', 'محمد أحمد شبيب', 'تلاوات', 'تلاوات من محافل ومساجد', 'أرشيف الإنترنت وتلاوة', 'https://archive.org/details/Mohammad_Ahmad_Chbib_uP_bY_mUSLEm', shabeeb_talawat_rows);
 
-  static final omran_talawat = _talawat('omran-talawat', 'محمد عمران', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net', 'https://tilawah.net/authors/mhmd-aamran', omran_talawat_rows);
+  static final omran_talawat = _talawat('omran-talawat', 'محمد عمران', 'تلاوات', 'تلاوات من محافل ومساجد', 'تلاوة — tilawah.net', 'https://tilawah.net/authors/mhmd-aamran', omran_talawat_rows);
 
 
 
@@ -6798,15 +6799,15 @@ class ListenLibrary {
   ];
 
   static final minshawi_mahafil = _talawat('minshawi-mahafil', 'محمد صديق المنشاوي', 'تلاوات نادرة من محافل الشيخ المنشاوي',
-      'تلاوة — tilawah.net', 'https://tilawah.net', minshawi_mahafil_rows);
+      'تلاوة — tilawah.net', 'تلاوة — tilawah.net', 'https://tilawah.net', minshawi_mahafil_rows);
 
 
   static final abdulbasit_mahafil = _talawat('abdulbasit-mahafil', 'عبد الباسط عبد الصمد', 'تلاوات نادرة من محافل الشيخ عبد الباسط',
-      'تلاوة — tilawah.net', 'https://tilawah.net', abdulbasit_mahafil_rows);
+      'تلاوة — tilawah.net', 'تلاوة — tilawah.net', 'https://tilawah.net', abdulbasit_mahafil_rows);
 
 
   static final mustafa_ismail_mahafil = _talawat('mustafa-ismail-mahafil', 'مصطفى إسماعيل', 'تلاوات نادرة من محافل الشيخ مصطفى إسماعيل',
-      'تلاوة — tilawah.net', 'https://tilawah.net', mustafa_ismail_mahafil_rows);
+      'تلاوة — tilawah.net', 'تلاوة — tilawah.net', 'https://tilawah.net', mustafa_ismail_mahafil_rows);
 
 
   /// Order is the owner's: علي جابر، then المنشاوي، then عبد الباسط and مصطفى
