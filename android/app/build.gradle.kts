@@ -36,6 +36,10 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 keep rules for the JSON flutter_local_notifications persists and
+            // reads back through Gson. Flutter adds this file by itself when it
+            // turns minification on; naming it here keeps it wired if that changes.
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
