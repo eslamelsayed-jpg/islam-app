@@ -4,6 +4,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
+import '../core/notifications.dart';
 import 'listen_data.dart';
 import 'listen_store.dart';
 
@@ -251,6 +252,10 @@ class ListenAudioHandler extends BaseAudioHandler {
     await _player.stop();
     collectionId = null;
     track = null;
+    // The two paths that reach here are the ones that mean "he is done": the
+    // close button on the bar (ListenPlayer.stop) and Android telling the service
+    // the app was swiped away (onTaskRemoved). Both must clear the status card.
+    await Notifications.cancelListenStatus();
     await super.stop();
   }
 
