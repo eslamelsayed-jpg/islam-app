@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources referenced only by name from Dart.
+     The release build shrinks resources (Flutter's Gradle plugin sets
+     isShrinkResources = true), and the shrinker cannot see a string like
+     'ic_stat_listen' inside a Dart file, so it removed the drawable and the
+     release APK shipped without it. The status card then failed with
+     "invalid_icon: The resource ic_stat_listen could not be found", and
+     audio_service's startForeground throws on the same missing icon, which is
+     why the media card never appeared and the service never became foreground.
+     tools:keep is read by the resource shrinker. This file must stay in res/raw. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_listen,@drawable/ic_listen_repeat,@drawable/ic_listen_repeat_off,@drawable/ic_listen_repeat_one" />
