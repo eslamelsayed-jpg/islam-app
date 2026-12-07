@@ -3,6 +3,7 @@ import '../data/listen_data.dart';
 import '../data/listen_player.dart';
 import '../data/listen_store.dart';
 import '../data/quran_repository.dart' show arabicNum;
+import '../widgets/listen_bar.dart';
 import '../widgets/logo_mark.dart' show kGold;
 
 /// One sheikh's whole-file recordings: tap a surah to play it, download it, or
@@ -85,6 +86,7 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
               return _row(ctx, c.tracks[idx]);
             },
           ),
+          bottomNavigationBar: _bar(context),
         );
       },
     );
@@ -127,6 +129,28 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
               },
             ),
       onTap: () => ListenPlayer.I.toggle(c.id, t, local: ListenStore.I.fileFor(c.id, t)),
+    );
+  }
+
+  Widget? _bar(BuildContext context) {
+    final p = ListenPlayer.I;
+    final t = p.track;
+    if (t == null || p.collectionId != c.id) return null;
+    return ListenBar(
+      title: t.title,
+      position: p.position,
+      duration: p.duration,
+      playing: p.isPlaying,
+      failed: p.failed,
+      endMode: p.endMode,
+      hasNext: p.hasNext,
+      hasPrevious: p.hasPrevious,
+      onPlayPause: () => p.toggle(c.id, t, local: ListenStore.I.fileFor(c.id, t)),
+      onNext: p.next,
+      onPrevious: p.previous,
+      onCycleEndMode: p.cycleEndMode,
+      onSeek: (d) => p.seek(d),
+      onClose: () => p.stop(),
     );
   }
 }

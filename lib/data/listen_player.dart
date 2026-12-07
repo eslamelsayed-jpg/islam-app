@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import '../core/notifications.dart';
 import 'audio_controller.dart';
 import 'listen_data.dart';
 import 'listen_service.dart';
@@ -61,9 +59,6 @@ class ListenPlayer extends ChangeNotifier {
   Future<void> toggle(String cid, ListenTrack t, {File? local}) async {
     final h = _h;
     if (h == null) return;
-    // Android 13+ drops the media notification until the permission is granted,
-    // and nothing else in the app asks for it during playback. Ask once, here.
-    unawaited(_askNotificationsOnce());
     if (isCurrent(cid, t)) {
       if (h.player.playing) {
         await h.pause();
@@ -76,16 +71,6 @@ class ListenPlayer extends ChangeNotifier {
     await AudioController.I.stop();
     await h.open(cid, t, local: local);
     notifyListeners();
-  }
-
-  static bool _askedNotifications = false;
-
-  static Future<void> _askNotificationsOnce() async {
-    if (_askedNotifications) return;
-    _askedNotifications = true;
-    try {
-      await Notifications.requestPermissions();
-    } catch (_) {}
   }
 
   Future<void> seek(Duration d) async => _h?.player.seek(d);
