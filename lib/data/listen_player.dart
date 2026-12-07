@@ -34,6 +34,26 @@ class ListenPlayer extends ChangeNotifier {
   Duration get position => _h?.player.position ?? Duration.zero;
   Duration get duration => _h?.player.duration ?? Duration.zero;
 
+  ListenEndMode get endMode => _h?.endMode ?? ListenEndMode.off;
+  bool get hasNext => _h?.hasNext ?? false;
+  bool get hasPrevious => _h?.hasPrevious ?? false;
+
+  /// off -> auto-advance -> repeat one -> off
+  void cycleEndMode() {
+    _h?.cycleEndMode();
+    notifyListeners();
+  }
+
+  Future<void> next() async {
+    await _h?.next();
+    notifyListeners();
+  }
+
+  Future<void> previous() async {
+    await _h?.previous();
+    notifyListeners();
+  }
+
   bool isCurrent(String cid, ListenTrack t) => collectionId == cid && track?.id == t.id;
 
   Future<void> toggle(String cid, ListenTrack t, {File? local}) async {

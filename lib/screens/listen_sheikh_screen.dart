@@ -134,7 +134,13 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
       duration: p.duration,
       playing: p.isPlaying,
       failed: p.failed,
+      endMode: p.endMode,
+      hasNext: p.hasNext,
+      hasPrevious: p.hasPrevious,
       onPlayPause: () => p.toggle(c.id, t, local: ListenStore.I.fileFor(c.id, t)),
+      onNext: p.next,
+      onPrevious: p.previous,
+      onCycleEndMode: p.cycleEndMode,
       onSeek: (d) => p.seek(d),
       onClose: () => p.stop(),
     );

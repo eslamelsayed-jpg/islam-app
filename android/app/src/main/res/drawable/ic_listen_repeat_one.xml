@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Listening notification action: what happens at the end of the surah. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.046875"
+        android:scaleY="-0.046875"
+        android:translateY="24">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M149 363H363V299L448 384L363 469V405H107V277H149V363ZM363 149H149V213L64 128L149 43V107H405V235H363V149ZM277 192V320H256L213 299V277H245V192H277Z" />
+    </group>
+</vector>
