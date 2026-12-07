@@ -107,19 +107,27 @@ class _NotifTestTileState extends State<_NotifTestTile> {
       _running = true;
       _lines = const [];
     });
-    final perm = await Notifications.ensureNotificationPermission();
-    final now = await Notifications.showNow(title: 'تجربة إشعار', body: 'إشعار فوري من التطبيق');
-    final later = await Notifications.scheduleInSeconds(10, title: 'تجربة إشعار', body: 'إشعار بعد ١٠ ثوانٍ');
-    final diag = await Notifications.diagnostics();
-    if (!mounted) return;
-    setState(() {
-      _running = false;
-      _lines = [
+    final lines = <String>[];
+    try {
+      final perm = await Notifications.ensureNotificationPermission();
+      final now = await Notifications.showNow(title: 'تجربة إشعار', body: 'إشعار فوري من التطبيق');
+      final later = await Notifications.scheduleInSeconds(10, title: 'تجربة إشعار', body: 'إشعار بعد ١٠ ثوانٍ');
+      final diag = await Notifications.diagnostics();
+      lines.addAll([
         'إذن الإشعارات: ${perm == true ? 'ممنوح' : perm == false ? 'مرفوض' : 'تعذر الطلب'}',
         'إشعار فوري: ${now ? 'تم' : 'فشل'}',
         'بعد ١٠ ثوانٍ: ${later ? 'تمت الجدولة' : 'فشل'}',
         ...diag.split('\n').where((l) => l.trim().isNotEmpty),
-      ];
+      ]);
+    } catch (e) {
+      // A failed notification query must never take the app down: it is shown
+      // here instead, and the rest of the app keeps working.
+      lines.add('فشل: $e');
+    }
+    if (!mounted) return;
+    setState(() {
+      _running = false;
+      _lines = lines;
     });
   }
 
