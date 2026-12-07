@@ -42,10 +42,10 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
           ),
           body: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            itemCount: c.tracks.length + 1 + (c.partialCount > 0 ? 1 : 0),
+            itemCount: c.tracks.length + 1 + ((c.partialCount > 0 || c.clips) ? 1 : 0),
             separatorBuilder: (_, __) => Divider(height: 1, color: cs.onSurface.withOpacity(.07)),
             itemBuilder: (ctx, i) {
-              final off = c.partialCount > 0 ? 1 : 0;
+              final off = (c.partialCount > 0 || c.clips) ? 1 : 0;
               if (off == 1 && i == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(top: 8, bottom: 10),
@@ -53,12 +53,16 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${arabicNum(c.completeCount)} سورة كاملة · ${arabicNum(c.partialCount)} بما تيسر',
+                        c.clips
+                            ? '${arabicNum(c.tracks.length)} تلاوة'
+                            : '${arabicNum(c.completeCount)} سورة كاملة · ${arabicNum(c.partialCount)} بما تيسر',
                         style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w600, color: kGold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'السور التي لا يوجد لها تسجيل كامل عند المصدر تُعرض بما تيسر منها، بوصف المقطع كما ورد في المصدر.',
+                        c.clips
+                            ? 'كل سطر يحمل عنوانه كما نشره المصدر، وليس كل تسجيل سورة كاملة.'
+                            : 'السور التي لا يوجد لها تسجيل كامل عند المصدر تُعرض بما تيسر منها، بوصف المقطع كما ورد في المصدر.',
                         style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, height: 1.7, color: cs.onSurface.withOpacity(.6)),
                       ),
                     ],
