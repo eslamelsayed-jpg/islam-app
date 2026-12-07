@@ -18,7 +18,15 @@ export 'mushaf_page_view_hafs.dart' show mushafDisplay;
 const String _kFrameAsset = 'assets/images/surah_frame.png';
 const double _kFrameAspect = 2784 / 328;
 
+/// The surah band is the reference app's own artwork, recoloured to our gold and
+/// saved as an asset; these are its pixel dimensions (1038x116).
+const String _kBandAsset = 'assets/images/surah_band.png'; // dark theme: our gold
+const String _kBandAssetLight = 'assets/images/surah_band_sepia.png'; // light: sepia
+const double _kBandAspect = 1038 / 116;
+
+/// Per-surah vertical nudge for the licensed band font, as a fraction of the band
 /// height, measured so each name's ink is optically centred in the frame opening.
+const List<double> kBandNudge = <double>[-0.0073,-0.0321,0.0176,-0.0011,-0.0259,0.0424,0.0424,0.0424,0.0052,-0.0259,0.0052,-0.0259,-0.0135,-0.0135,0.0362,0.0487,-0.0073,0.0114,-0.0073,0.0176,0.0424,-0.0073,0.0238,-0.0011,0.0052,-0.0073,-0.0197,-0.0135,-0.0073,-0.0073,-0.0073,0.0052,0.0611,0.0424,0.0052,-0.0383,-0.0073,0.0052,0.0052,0.0487,-0.0135,-0.0073,-0.0011,0.0114,-0.0073,0.0238,0.0052,-0.0073,-0.0011,-0.0259,-0.0073,0.0052,-0.0259,0.0362,0.0362,0.0114,-0.0011,-0.0073,-0.0135,-0.0011,-0.0073,-0.0011,0.0052,-0.0073,-0.0073,0.0300,-0.0073,0.0487,-0.0135,0.0300,-0.0011,0.0052,0.0114,0.0424,-0.0135,-0.0011,0.0114,0.0114,0.0114,-0.0011,0.0549,-0.0011,0.0114,0.0114,-0.0073,-0.0135,0.0487,-0.0197,0.0176,0.0487,-0.0073,0.0052,-0.0073,0.0114,0.0300,-0.0073,-0.0197,-0.0259,-0.0135,-0.0135,-0.0135,0.0300,-0.0135,-0.0073,-0.0011,0.0549,0.0114,0.0362,0.0176,0.0052,-0.0011,-0.0011,0.0052,-0.0073];
 
 /// The banner ornament image. A widget test has no asset bundle, so tests point
 /// [debugPngPath] at the file on disk (same idea as [Qcf.debugFontDir]).
@@ -642,8 +650,23 @@ class MushafFrame {
       ? FileImage(File(debugPngPath!)) as ImageProvider
       : const AssetImage(_kFrameAsset);
 
+  /// The surah band asset, same debug escape hatch as [image]. Two tints of the
+  /// same crop: our gold in the dark theme, the sepia palette in the light one.
+  static String? debugBandPath;
+  static bool debugBandLicensed = false;
+  static String? debugBandPathLight;
+  /// Preview switch: draw the band's surah name with Quran Foundation's licensed
+  /// surah-names font (chapter number as a 3-digit code) instead of Amiri text.
   /// Test-only: draw the page without ayah badges (verification pass).
   static bool debugHideBadges = false;
+
+  static ImageProvider band(bool dark) => dark
+      ? (debugBandPath != null
+          ? FileImage(File(debugBandPath!)) as ImageProvider
+          : const AssetImage(_kBandAsset))
+      : (debugBandPathLight != null
+          ? FileImage(File(debugBandPathLight!)) as ImageProvider
+          : const AssetImage(_kBandAssetLight));
 
   /// Page-number pill, traced from the same screenshots: [two] = with the hizb cell.
   static String? debugPillDir;
@@ -1100,34 +1123,47 @@ class _QcfBodyState extends State<_QcfBody> {
     return null;
   }
 
-  /// The surah name banner: the surah name drawn as text where the page opens a
-  /// surah. The licensed band artwork is deliberately not part of this build.
+  /// The surah banner: the reference app's own band, used as an image (its artwork
+  /// is theirs; the PNG is recoloured to this app's gold). The surah name is drawn
+  /// on top, in full tashkeel, inside the empty cartouche in the middle of the band.
   Widget _banner(BuildContext ctx, int n, double maxH) {
     final dark = Theme.of(ctx).brightness == Brightness.dark;
     return LayoutBuilder(builder: (ctx, c) {
       final w = c.maxWidth;
-      final h = math.max(24.0, maxH);
+      final h = math.max(24.0, math.min(w / _kBandAspect, maxH));
       return Center(
         child: SizedBox(
           width: w,
           height: h,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: w * 0.345, vertical: h * 0.10),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                _surahNameTashkeel(QuranRepository.surahs[n - 1].name),
-                textDirection: TextDirection.rtl,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'Amiri',
-                  fontWeight: FontWeight.w700,
-                  fontSize: h * 0.52,
-                  height: 1.05,
-                  color: dark ? Colors.white : const Color(0xFF3A2C10),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image(image: MushafFrame.band(dark), fit: BoxFit.fill, filterQuality: FilterQuality.high),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal: w * (MushafFrame.debugBandLicensed ? 0.245 : 0.345),
+                    vertical: h * (MushafFrame.debugBandLicensed ? 0.075 : 0.10)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Transform.translate(
+                    offset: Offset(0, MushafFrame.debugBandLicensed ? h * kBandNudge[n - 1] : 0),
+                    child: Text(
+                    MushafFrame.debugBandLicensed
+                        ? n.toString().padLeft(3, '0')
+                        : _surahNameTashkeel(QuranRepository.surahs[n - 1].name),
+                    textDirection: TextDirection.rtl,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: MushafFrame.debugBandLicensed ? 'SuraNames' : 'Amiri',
+                      fontWeight: MushafFrame.debugBandLicensed ? FontWeight.w400 : FontWeight.w700,
+                      fontSize: MushafFrame.debugBandLicensed ? h * 1.30 : h * 0.52,
+                      height: 1.05,
+                      color: dark ? Colors.white : const Color(0xFF3A2C10),
+                    ),
+                  )),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       );
