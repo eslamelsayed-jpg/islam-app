@@ -35,7 +35,12 @@ class Notifications {
   /// service then finds the channel already there and posts its media
   /// notification into it, which is what makes it surface instead of sitting
   /// quietly in the shade.
-  static const listenChannelId = 'app.islam.quran_app.listen_v2';
+  // A third, brand-new id on purpose. Android never changes a channel's
+  // importance once the channel exists on the device, and the two earlier ids
+  // were created by audio_service itself at IMPORTANCE_LOW on his phone, so
+  // reusing either of them would keep the silent behaviour no matter what this
+  // app asks for. This id has never existed anywhere.
+  static const listenChannelId = 'app.islam.quran_app.nowplaying_v3';
   static const listenChannelName = 'الاستماع فقط';
   static const listenChannelDesc = 'مشغّل التلاوات وأزراره من خارج التطبيق';
 
@@ -99,6 +104,9 @@ class Notifications {
         listenChannelName,
         description: listenChannelDesc,
         importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        showBadge: true,
       ));
     } catch (e) {
       lastError = 'listen channel: $e';
