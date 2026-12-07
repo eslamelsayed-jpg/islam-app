@@ -180,6 +180,22 @@ class Notifications {
     }
   }
 
+  /// Whether the system currently allows this app's notifications, as Android
+  /// reports it. This is the truth about the permission; the value that comes
+  /// back from requestNotificationsPermission() only says what the dialog did,
+  /// and reading it as the permission is what printed «ممنوع» on a phone that
+  /// was receiving notifications.
+  static Future<bool?> notificationsAllowed() async {
+    try {
+      await init();
+      return await _android?.areNotificationsEnabled();
+    } catch (e) {
+      lastError = 'areNotificationsEnabled: $e';
+      debugPrint('areNotificationsEnabled failed: $e');
+      return null;
+    }
+  }
+
   /// Asks once, on first open, while the user is looking at the app. The "asked"
   /// flag is written only after the system actually answered, so a failed call
   /// asks again on the next open instead of being swallowed forever.
