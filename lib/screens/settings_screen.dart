@@ -117,6 +117,10 @@ class _NotifTestTileState extends State<_NotifTestTile> {
         'إذن الإشعارات: ${perm == true ? 'ممنوح' : perm == false ? 'مرفوض' : 'تعذر الطلب'}',
         'إشعار فوري: ${now ? 'تم' : 'فشل'}',
         'بعد ١٠ ثوانٍ: ${later ? 'تمت الجدولة' : 'فشل'}',
+        // Whether the background audio service is up, and which channel its
+        // notification goes to: without this line a missing now-playing card
+        // cannot be told apart from a refused service.
+        'خدمة الاستماع: ${listenAudio == null ? (listenInitError == null ? 'غير متاحة' : 'غير متاحة: $listenInitError') : 'متصلة'} · قناة التشغيل: ${Notifications.listenChannelId}',
         ...diag.split('\n').where((l) => l.trim().isNotEmpty),
       ]);
     } catch (e) {
