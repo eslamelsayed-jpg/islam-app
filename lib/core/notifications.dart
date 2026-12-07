@@ -11,15 +11,22 @@ class Notifications {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
 
+  /// The last failure, in the system's own words. Shown by the settings test
+  /// button, so a silent "nothing happened" can never happen again: every call
+  /// below records why it failed instead of only printing to the console.
+  static String? lastError;
+
   static const _channelId = 'reminders';
   static const _channelName = 'التذكيرات';
   static const _channelDesc = 'تذكير الورد وأذكار اليوم';
 
-  /// Set once the first-open permission prompt has been shown.
+  /// Set once the first-open permission prompt has been answered.
   static const _askedKey = 'notif_permission_asked';
 
   static AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  static bool get ready => _ready;
 
   static Future<void> init() async {
     if (_ready) return;
@@ -30,20 +37,25 @@ class Notifications {
     );
     try {
       await _plugin.initialize(settings);
-      // The channel has to exist before anything posts: a scheduled alarm that
-      // wakes with an unknown channel is dropped by the system. Creating it here
-      // (init runs at startup, before any reminder is scheduled) means it is
-      // always there first. Android ignores the call if it already exists.
+    } catch (e) {
+      lastError = 'initialize: $e';
+      debugPrint('notifications init failed: $e');
+      return;
+    }
+    // The channel has to exist before anything posts. A failure here must not
+    // disable scheduling, so it is recorded and the rest carries on.
+    try {
       await _android?.createNotificationChannel(const AndroidNotificationChannel(
         _channelId,
         _channelName,
         description: _channelDesc,
         importance: Importance.defaultImportance,
       ));
-      _ready = true;
     } catch (e) {
-      debugPrint('notifications init failed: $e');
+      lastError = 'channel: $e';
+      debugPrint('notification channel failed: $e');
     }
+    _ready = true;
   }
 
   /// The timezone database has no "device zone" name on Android without an extra
@@ -71,29 +83,38 @@ class Notifications {
     if (offsetOnly != null) tz.setLocalLocation(tz.getLocation(offsetOnly));
   }
 
-  /// The Android 13+ runtime notification permission. Shows the system dialog
-  /// while it is undecided and returns the answer; on older Android there is no
-  /// dialog and it reports true.
-  static Future<bool> ensureNotificationPermission() async {
+  /// The Android 13+ runtime notification permission. Returns the answer, or
+  /// null when the call itself failed (recorded in [lastError]).
+  static Future<bool?> ensureNotificationPermission() async {
     await init();
     try {
       final granted = await _android?.requestNotificationsPermission();
       return granted ?? true;
     } catch (e) {
+      lastError = 'requestNotificationsPermission: $e';
       debugPrint('notification permission: $e');
-      return true;
+      return null;
     }
   }
 
-  /// Asks once, on first open, while the user is looking at the app. Later
-  /// opens do nothing, so a refusal is never nagged about.
+  /// Asks once, on first open, while the user is looking at the app. The "asked"
+  /// flag is written only after the system actually answered, so a failed call
+  /// asks again on the next open instead of being swallowed forever.
   static Future<void> askOnFirstOpen() async {
     try {
       final p = await SharedPreferences.getInstance();
       if (p.getBool(_askedKey) ?? false) return;
-      await p.setBool(_askedKey, true);
-      await ensureNotificationPermission();
+      await init();
+      if (!_ready) return; // retry next open, the flag stays unset
+      // Already allowed (older Android, or granted before this install): no prompt.
+      if (await _android?.areNotificationsEnabled() == true) {
+        await p.setBool(_askedKey, true);
+        return;
+      }
+      final granted = await ensureNotificationPermission();
+      if (granted != null) await p.setBool(_askedKey, true);
     } catch (e) {
+      lastError = 'first-open: $e';
       debugPrint('first-open permission: $e');
     }
   }
@@ -101,13 +122,14 @@ class Notifications {
   /// Called when the user turns a reminder on: notification permission, plus the
   /// exact-alarm permission Android 12+ needs to fire at the chosen minute.
   static Future<bool> requestPermissions() async {
-    final ok = await ensureNotificationPermission();
+    final ok = await ensureNotificationPermission() ?? false;
     try {
       final a = _android;
       if (a != null && !(await a.canScheduleExactNotifications() ?? true)) {
         await a.requestExactAlarmsPermission();
       }
     } catch (e) {
+      lastError = 'exact alarm permission: $e';
       debugPrint('exact alarm permission: $e');
     }
     return ok;
@@ -144,15 +166,20 @@ class Notifications {
     ),
   );
 
-  static Future<void> daily({
-    required int id,
-    required String title,
-    required String body,
-    required int hour,
-    required int minute,
+  /// The one place that talks to zonedSchedule. Reminders and the settings test
+  /// button both come through here, so the test proves the real path.
+  static Future<bool> _scheduleAt(
+    int id,
+    String title,
+    String body,
+    tz.TZDateTime when, {
+    bool repeatDaily = false,
   }) async {
     await init();
-    if (!_ready) return;
+    if (!_ready) {
+      lastError ??= 'plugin not initialized';
+      return false;
+    }
     var mode = await _scheduleMode();
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
@@ -160,21 +187,94 @@ class Notifications {
           id,
           title,
           body,
-          _next(hour, minute),
+          when,
           _details,
           androidScheduleMode: mode,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
+          matchDateTimeComponents: repeatDaily ? DateTimeComponents.time : null,
         );
-        return;
+        lastError = null;
+        return true;
       } catch (e) {
+        lastError = 'zonedSchedule($mode): $e';
         debugPrint('schedule $id failed ($mode): $e');
         // The system refused the exact alarm: schedule it inexactly instead of
         // leaving the reminder with nothing behind it.
-        if (mode != AndroidScheduleMode.exactAllowWhileIdle) return;
+        if (mode != AndroidScheduleMode.exactAllowWhileIdle) return false;
         mode = AndroidScheduleMode.inexactAllowWhileIdle;
       }
     }
+    return false;
+  }
+
+  static Future<bool> daily({
+    required int id,
+    required String title,
+    required String body,
+    required int hour,
+    required int minute,
+  }) =>
+      _scheduleAt(id, title, body, _next(hour, minute), repeatDaily: true);
+
+  /// One notification [seconds] from now, through the same path as a reminder.
+  static Future<bool> scheduleInSeconds(
+    int seconds, {
+    required String title,
+    required String body,
+    int id = 9001,
+  }) =>
+      _scheduleAt(id, title, body, tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds)));
+
+  /// Posts a notification right now (the settings test button).
+  static Future<bool> showNow({
+    required String title,
+    required String body,
+    int id = 9000,
+  }) async {
+    await init();
+    if (!_ready) {
+      lastError ??= 'plugin not initialized';
+      return false;
+    }
+    try {
+      await _plugin.show(id, title, body, _details);
+      lastError = null;
+      return true;
+    } catch (e) {
+      lastError = 'show: $e';
+      debugPrint('show failed: $e');
+      return false;
+    }
+  }
+
+  /// A plain-text report of everything the system will tell us, for the settings
+  /// test button.
+  static Future<String> diagnostics() async {
+    final b = StringBuffer();
+    b.writeln('ready: $_ready');
+    try {
+      b.writeln('tz: ${tz.local.name} ${tz.TZDateTime.now(tz.local).timeZoneOffset}');
+    } catch (e) {
+      b.writeln('tz: error $e');
+    }
+    try {
+      b.writeln('allowed: ${await _android?.areNotificationsEnabled()}');
+    } catch (e) {
+      b.writeln('allowed: error $e');
+    }
+    try {
+      b.writeln('exact alarms: ${await _android?.canScheduleExactNotifications()}');
+    } catch (e) {
+      b.writeln('exact alarms: error $e');
+    }
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      b.writeln('pending: ${pending.length} ${pending.map((p) => p.id).toList()}');
+    } catch (e) {
+      b.writeln('pending: error $e');
+    }
+    if (lastError != null) b.writeln('last error: $lastError');
+    return b.toString();
   }
 
   static Future<void> cancel(int id) async {
@@ -182,6 +282,7 @@ class Notifications {
     try {
       await _plugin.cancel(id);
     } catch (e) {
+      lastError = 'cancel: $e';
       debugPrint('cancel $id failed: $e');
     }
   }
