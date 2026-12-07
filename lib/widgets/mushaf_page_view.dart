@@ -23,6 +23,8 @@ const double _kFrameAspect = 2784 / 328;
 /// The banner ornament image. A widget test has no asset bundle, so tests point
 /// [debugPngPath] at the file on disk (same idea as [Qcf.debugFontDir]).
 class MushafFrame {
+  /// Debug only: when non-null, every badge's frame is appended here.
+  static List<String>? debugFrames;
   static String? debugPngPath;
   static ImageProvider get image => debugPngPath != null
       ? FileImage(File(debugPngPath!)) as ImageProvider
@@ -541,7 +543,7 @@ class _QcfBodyState extends State<_QcfBody> {
       final badge = marker && bookmark == null;
       if (badge) {
         final (_, ay) = QuranRepository.byGlobal(g);
-        badges.add(_AyahBadge(off, txt.length, ay.i, arabicNum(ay.i), Qcf.family(wd[3] as int)));
+        badges.add(_AyahBadge(off, txt.length, ay.i, arabicNum(ay.i), Qcf.family(wd[3] as int), widget.page.p));
       }
       spans.add(TextSpan(
         text: txt,
@@ -609,7 +611,10 @@ class _QcfBodyState extends State<_QcfBody> {
         height: tp.height,
         child: CustomPaint(
           painter: _AyahHighlight(rect: hl, color: cs.primary.withOpacity(.22), pad: fs * .22),
-          foregroundPainter: (badges.isEmpty || MushafFrame.debugHideBadges) ? null : _AyahBadges(badges, fs, fillColor: light ? const Color(0xFFF0E4D6) : cs.surface, inkColor: light ? const Color(0xFFC9B9A3) : kGold, pageBg: light ? const Color(0xFFFFF9F1) : Theme.of(ctx).scaffoldBackgroundColor, digitColor: light ? const Color(0xFF41382C) : kGold),
+          // Fallback: the page's own baked ayah digits, no overlay at all.
+          foregroundPainter: null,
+          // ignore: dead_code
+          // _AyahBadges(badges, fs, fillColor: light ? const Color(0xFFF0E4D6) : cs.surface, inkColor: light ? const Color(0xFFC9B9A3) : kGold, pageBg: light ? const Color(0xFFFFF9F1) : Theme.of(ctx).scaffoldBackgroundColor, digitColor: light ? const Color(0xFF41382C) : kGold),
           child: Text.rich(
             span,
             textDirection: TextDirection.rtl,
@@ -710,7 +715,8 @@ class _AyahBadge {
   Rect? rect;
   /// The marker glyph's line baseline on the page, from the text layout.
   double? base;
-  _AyahBadge(this.start, this.len, this.n, this.number, this.family);
+  final int page;
+  _AyahBadge(this.start, this.len, this.n, this.number, this.family, this.page);
 }
 
 class _AyahBadges extends CustomPainter {
@@ -747,8 +753,6 @@ class _AyahBadges extends CustomPainter {
       final dy1 = (((packed >> 33) & 0x7FF) - 500) / 1000.0 * kBoxScale;
       // The baked number's own ink box, in page pixels. It sits inside the medallion's
       // opening by construction, so the cover can never cross the ring.
-      // The medallion the page draws is the marker glyph's ring contour: 2479 units at
-      // the page font's 2500 upem, so 0.9916 of the font size.
       final medH = fs * 1.005;
       final bx0 = ringCx + dx0 * medH;
       final bx1 = ringCx + dx1 * medH;
