@@ -160,8 +160,8 @@ class ListenAudioHandler extends BaseAudioHandler {
   }
 
   /// The notification's buttons, laid out left to right by the system:
-  /// previous, play/pause, next, then the end-behaviour toggle. The collapsed
-  /// row keeps the first three; the toggle sits in the expanded row.
+  /// previous, play/pause, next, stop, then the end-behaviour toggle. The
+  /// collapsed row keeps the first three; the rest sit in the expanded row.
   MediaControl get _endControl => switch (endMode) {
         ListenEndMode.off => MediaControl.custom(
             androidIcon: 'drawable/ic_listen_repeat_off',
@@ -179,20 +179,40 @@ class ListenAudioHandler extends BaseAudioHandler {
 
   void _broadcast(PlaybackEvent e) => _push();
 
+  /// One media button, drawn with one of this app's own icons.
+  ///
+  /// audio_service's ready-made controls (MediaControl.pause and the rest) name
+  /// drawables that live inside the plugin, and the release build shrinks
+  /// resources: a drawable the shrinker can only find by name in a Dart string
+  /// is removed, getIdentifier then returns 0, and an action built with icon 0
+  /// draws no button at all. Every icon named here is a vector in this app's
+  /// res/drawable and is listed in res/raw/keep.xml.
+  static MediaControl _button(String icon, String label, MediaAction action) =>
+      MediaControl(androidIcon: 'drawable/$icon', label: label, action: action);
+
   void _push() {
     final playing = _player.playing;
     final items = <MediaControl>[];
     final compact = <int>[];
     if (hasPrevious) {
       compact.add(items.length);
-      items.add(MediaControl.skipToPrevious);
+      items.add(_button('ic_listen_prev', 'السابق', MediaAction.skipToPrevious));
     }
     compact.add(items.length);
-    items.add(playing ? MediaControl.pause : MediaControl.play);
+    items.add(playing
+        ? _button('ic_listen_pause', 'إيقاف مؤقت', MediaAction.pause)
+        : _button('ic_listen_play', 'تشغيل', MediaAction.play));
     if (hasNext) {
       compact.add(items.length);
-      items.add(MediaControl.skipToNext);
+      items.add(_button('ic_listen_next', 'التالي', MediaAction.skipToNext));
     }
+    // Stop closes the card and the service: the button he is missing. On Android
+    // 13 and later audio_service turns a stop control into the session's own
+    // stop action, which is the slot the system draws its close button in.
+    items.add(_button('ic_listen_stop', 'إيقاف', MediaAction.stop));
+    // Last on purpose. The toggle is a custom action, audio_service keeps custom
+    // actions out of the notification's action list, and the compact indices
+    // above are positions in that list, so nothing may come after this.
     items.add(_endControl);
     playbackState.add(playbackState.value.copyWith(
       controls: items,
@@ -249,21 +269,29 @@ class ListenAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> stop() async {
-    await _player.stop();
+    // The cards go first, before anything that awaits the player or the plugin.
+    // The close button, the app's own stop button and the swipe-out all reach
+    // here, and a card that outlives the sound is the bug he just reported.
+    // audio_service removes its own notification only when the platform stop
+    // runs (AudioService.stop -> deactivateMediaSession -> cancel), which is
+    // after this point, so this call is what makes it certain.
+    Notifications.cancelListenCards();
+    try {
+      await _player.stop();
+    } catch (_) {}
     collectionId = null;
     track = null;
-    // The two paths that reach here are the ones that mean "he is done": the
-    // close button on the bar (ListenPlayer.stop) and Android telling the service
-    // the app was swiped away (onTaskRemoved). Both must clear the status card.
-    await Notifications.cancelListenStatus();
     await super.stop();
   }
 
-  /// Swiping the app out of the recents list. Android tells the service the
-  /// task is gone; nothing else does: home, back and the lock button leave the
-  /// task in place, so the sound and the notification carry on. Going idle is
-  /// what makes audio_service stop the Android service and drop the
-  /// notification with it.
+  /// Swiping the app out of the recents list. Android calls this on the service
+  /// and audio_service forwards it here; the process can be torn down before a
+  /// single await returns, so both cards are cancelled synchronously first, then
+  /// the player, then the service. Home, back and the lock button never reach
+  /// this: the task stays alive, so the sound and the card carry on.
   @override
-  Future<void> onTaskRemoved() => stop();
+  Future<void> onTaskRemoved() async {
+    Notifications.cancelListenCards();
+    await stop();
+  }
 }
