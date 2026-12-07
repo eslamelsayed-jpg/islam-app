@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 import 'listen_data.dart';
 
 /// The background audio service behind «للاستماع فقط».
@@ -27,6 +29,25 @@ class ListenAudioHandler extends BaseAudioHandler {
   ListenTrack? track;
   bool failed = false;
 
+  /// The app's own mark, handed to the system so the lock-screen and
+  /// notification player tint from the app instead of its own default.
+  Uri? _art;
+  Future<Uri?> _artUri() async {
+    if (_art != null) return _art;
+    try {
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/listen_art.png');
+      if (!f.existsSync() || f.lengthSync() == 0) {
+        final d = await rootBundle.load('assets/branding/logo.png');
+        await f.writeAsBytes(d.buffer.asUint8List(), flush: true);
+      }
+      _art = Uri.file(f.path);
+    } catch (_) {
+      _art = null;
+    }
+    return _art;
+  }
+
   String _artistOf(String cid) => ListenLibrary.byId(cid)?.sheikh ?? '';
   String _albumOf(String cid) => ListenLibrary.byId(cid)?.title ?? '';
 
@@ -39,12 +60,20 @@ class ListenAudioHandler extends BaseAudioHandler {
       title: t.title,
       artist: _artistOf(cid),
       album: _albumOf(cid),
+      artUri: await _artUri(),
     ));
     try {
       if (local != null && await local.exists()) {
         await _player.setFilePath(local.path);
       } else {
         await _player.setUrl(t.url);
+      }
+      // the real length of the file, so the system player shows it instead of
+      // a default of its own
+      final d = _player.duration;
+      final cur = mediaItem.value;
+      if (d != null && d > Duration.zero && cur != null) {
+        mediaItem.add(cur.copyWith(duration: d));
       }
       await play();
     } catch (_) {
