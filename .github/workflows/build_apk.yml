@@ -161,7 +161,7 @@ jobs:
           echo "using $aapt2"
           dump=$("$aapt2" dump resources "$apk")
           miss=0
-          for r in ic_stat_listen ic_listen_repeat ic_listen_repeat_off ic_listen_repeat_one; do
+          for r in ic_stat_listen ic_listen_repeat ic_listen_repeat_off ic_listen_repeat_one ic_listen_prev ic_listen_play ic_listen_pause ic_listen_next ic_listen_stop; do
             n=$(printf '%s\n' "$dump" | grep -cE "(^| )drawable/$r( |$)" || true)
             if [ "$n" -eq 0 ]; then
               echo "::error::drawable/$r is not in the APK - anything that names it throws invalid_icon on the phone"
