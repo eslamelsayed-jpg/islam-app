@@ -14425,58 +14425,44 @@ class _QcfBodyState extends State<_QcfBody> {
   Widget _banner(BuildContext ctx, int n, double maxH) {
     final dark = Theme.of(ctx).brightness == Brightness.dark;
     return LayoutBuilder(builder: (ctx, c) {
-      final w = c.maxWidth;
-      final h = math.max(24.0, math.min(w / _kBandAspect, maxH));
+      // The arabesque frame keeps its own proportions; fit it inside the band slot.
+      final w = math.min(c.maxWidth, maxH * _kFrameAspect);
+      final h = w / _kFrameAspect;
       return Center(
         child: SizedBox(
           width: w,
           height: h,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image(
-                  image: MushafFrame.band(dark),
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.high),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal:
-                        w * (MushafFrame.debugBandLicensed ? 0.245 : 0.345),
-                    vertical:
-                        h * (MushafFrame.debugBandLicensed ? 0.075 : 0.10)),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Transform.translate(
-                      offset: Offset(
-                          0,
-                          MushafFrame.debugBandLicensed
-                              ? h * kBandNudge[n - 1]
-                              : 0),
-                      child: Text(
-                        MushafFrame.debugBandLicensed
-                            ? n.toString().padLeft(3, '0')
-                            : _surahNameTashkeel(
-                                QuranRepository.surahs[n - 1].name),
-                        textDirection: TextDirection.rtl,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontFamily: MushafFrame.debugBandLicensed
-                              ? 'SuraNames'
-                              : 'Amiri',
-                          fontWeight: MushafFrame.debugBandLicensed
-                              ? FontWeight.w400
-                              : FontWeight.w700,
-                          fontSize: MushafFrame.debugBandLicensed
-                              ? h * 1.30
-                              : h * 0.52,
-                          height: 1.05,
-                          color: dark ? Colors.white : const Color(0xFF3A2C10),
-                        ),
-                      )),
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned.fill(
+              child: ColorFiltered(
+                colorFilter: ColorFilter.mode(
+                    dark ? kGold : const Color(0xFFB0863A), BlendMode.srcIn),
+                child: Image(
+                    image: MushafFrame.image,
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.high,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              ),
+            ),
+            SizedBox(
+              width: w * .34,
+              height: h * .64,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: Text(
+                  String.fromCharCode(0xF100 + n - 1),
+                  style: TextStyle(
+                    fontFamily: 'SurahNames',
+                    fontSize: 80,
+                    height: 1,
+                    color: dark
+                        ? const Color(0xFFF3E4BE)
+                        : const Color(0xFF7E6027),
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ]),
         ),
       );
     });
@@ -15258,27 +15244,24 @@ class _Basmala extends StatelessWidget {
   /// column: on a short page the page's own type size is large, so it is capped by width.
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (ctx, c) {
-        final size = math.min(fs, c.maxWidth * 0.072);
+        // The ornate ligature is very wide for its height: give it the reference's
+        // share of the column and fit it in BOTH directions, so the sweeping tail
+        // can never run into the line below it.
         return Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    mushafDisplay('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'),
-                    textDirection: TextDirection.rtl,
-                    softWrap: false,
-                    style: TextStyle(
-                        fontFamily: kMushafFont,
-                        fontSize: size,
-                        height: 1.3,
-                        wordSpacing: -2,
-                        color: color),
-                  ),
-                ],
+          child: SizedBox(
+            width: c.maxWidth * 0.50,
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: Text(
+                '\uFDFD',
+                textDirection: TextDirection.rtl,
+                softWrap: false,
+                style: TextStyle(
+                    fontFamily: 'AmiriQuran',
+                    fontSize: 100,
+                    // a tall line box keeps the sweeping tail inside the slot
+                    height: 1.55,
+                    color: color),
               ),
             ),
           ),
