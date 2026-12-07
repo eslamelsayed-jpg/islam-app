@@ -1261,7 +1261,7 @@ class ListenLibrary {
 
   static final shaban_sayyad = _mushaf('shaban-sayyad', 'شعبان الصياد', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('shaban-sayyad', 'r1'));
 
-  static final abdulbasit_warsh = _mushaf('abdulbasit-warsh', 'عبد الباسط عبد الصمد', 'القرآن — السور الكاملة', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdulbasit-abdulsamad', 'r2'));
+  static final abdulbasit_warsh = _mushaf('abdulbasit-warsh', 'عبد الباسط عبد الصمد', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdulbasit-abdulsamad', 'r2'));
 
   static final abdullah_kamel = _mushaf('abdullah-kamel', 'عبد الله كامل', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdullah-kamel', 'r1'));
 
@@ -1281,9 +1281,9 @@ class ListenLibrary {
 
   static final raad_kurdi = _mushaf('raad-kurdi', 'رعد محمد الكردي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('raad-kurdi', 'r1'));
 
-  static final younes_souilass = _mushaf('younes-souilass', 'يونس اسويلص', 'القرآن — السور الكاملة', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('younes-souilass', 'r1'));
+  static final younes_souilass = _mushaf('younes-souilass', 'يونس اسويلص', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('younes-souilass', 'r1'));
 
-  static final abdelaziz_sheim = _mushaf('abdelaziz-sheim', 'عبد العزيز سحيم', 'القرآن — السور الكاملة', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdelaziz-sheim', 'r1'));
+  static final abdelaziz_sheim = _mushaf('abdelaziz-sheim', 'عبد العزيز سحيم', 'القرآن — السور الكاملة · برواية ورش', 'ورش عن نافع', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('abdelaziz-sheim', 'r1'));
 
   static final hazza_balushi = _mushaf('hazza-balushi', 'هزاع البلوشي', 'القرآن — السور الكاملة', 'حفص عن عاصم', 'mp3quran.net', 'https://mp3quran.net', 'مرتّل', _cdn('hazza-balushi', 'r1'));
 
