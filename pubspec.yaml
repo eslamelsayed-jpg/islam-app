@@ -24,6 +24,7 @@ flutter:
     - assets/quran/
     - assets/qcf2/
     - assets/images/
+    - assets/hisn/
     - assets/branding/logo.png
   fonts:
     - family: KFGQPCHafs

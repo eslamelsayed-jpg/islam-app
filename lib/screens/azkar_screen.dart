@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/azkar_data.dart';
 import '../data/quran_repository.dart' show arabicNum;
+import 'hisn_screen.dart';
 import '../widgets/logo_mark.dart' show kGold;
 
 class AzkarScreen extends StatefulWidget {
@@ -73,7 +74,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: DefaultTabController(
-        length: AzkarCategory.values.length,
+        length: AzkarCategory.values.length + 1, // + «حصن المسلم»
         child: Builder(builder: (ctx) {
           final tc = DefaultTabController.of(ctx);
           return Scaffold(
@@ -84,21 +85,23 @@ class _AzkarScreenState extends State<AzkarScreen> {
                 IconButton(icon: const Icon(Icons.text_fields), tooltip: 'حجم الخط', onPressed: _sizeSheet),
                 AnimatedBuilder(
                   animation: tc,
-                  builder: (_, __) => IconButton(
-                    icon: const Icon(Icons.refresh),
-                    tooltip: 'إعادة العدّاد',
-                    onPressed: () => _reset(AzkarCategory.values[tc.index]),
-                  ),
+                  builder: (_, __) => tc.index == 0
+                      ? const SizedBox.shrink() // «حصن المسلم» keeps its counters inside each chapter
+                      : IconButton(
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'إعادة العدّاد',
+                          onPressed: () => _reset(AzkarCategory.values[tc.index - 1]),
+                        ),
                 ),
               ],
               bottom: TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                tabs: [for (final c in AzkarCategory.values) Tab(text: c.title)],
+                tabs: [const Tab(text: 'حصن المسلم'), for (final c in AzkarCategory.values) Tab(text: c.title)],
               ),
             ),
             body: TabBarView(
-              children: [for (final c in AzkarCategory.values) _list(c)],
+              children: [HisnTab(fs: _fs), for (final c in AzkarCategory.values) _list(c)],
             ),
           );
         }),
