@@ -18,6 +18,8 @@ export 'mushaf_page_view_hafs.dart' show mushafDisplay;
 const String _kFrameAsset = 'assets/images/surah_frame.png';
 const double _kFrameAspect = 2784 / 328;
 
+/// height, measured so each name's ink is optically centred in the frame opening.
+
 /// The banner ornament image. A widget test has no asset bundle, so tests point
 /// [debugPngPath] at the file on disk (same idea as [Qcf.debugFontDir]).
 class MushafFrame {
@@ -25,6 +27,9 @@ class MushafFrame {
   static ImageProvider get image => debugPngPath != null
       ? FileImage(File(debugPngPath!)) as ImageProvider
       : const AssetImage(_kFrameAsset);
+
+  /// Test-only: draw the page without ayah badges (verification pass).
+  static bool debugHideBadges = false;
 
   /// Page-number pill, traced from the same screenshots: [two] = with the hizb cell.
   static String? debugPillDir;
@@ -48,6 +53,9 @@ class Qcf {
   static List<dynamic> _hizb = const [];
   static final Map<int, Future<bool>> _fonts = {};
   static final Map<int, Future<bool>> _pages = {};
+  /// Pages whose data and fonts are already loaded: they render synchronously,
+  /// with no blank frame while the FutureBuilder resolves.
+  static final Set<int> _okPages = {};
 
   /// Tests / tools can point this at a folder holding pN.ttf; the app downloads and caches instead.
   static String? debugFontDir;
@@ -92,6 +100,8 @@ class Qcf {
       });
 
   /// Loads layout data and every font page [page] needs. false -> caller falls back to the bundled Hafs font.
+  static bool ready(int page) => _okPages.contains(page);
+
   static Future<bool> ensure(int page) => _pages.putIfAbsent(page, () async {
         try {
           _data ??= jsonDecode(await rootBundle.loadString('assets/quran/qcf_v2.json')) as List;
@@ -115,7 +125,11 @@ class Qcf {
           return false;
         }
       }).then((ok) {
-        if (!ok) _pages.remove(page);
+        if (!ok) {
+          _pages.remove(page);
+        } else {
+          _okPages.add(page);
+        }
         return ok;
       });
 
@@ -138,10 +152,23 @@ const _juz = [
   'التاسع والعشرون', 'الثلاثون',
 ];
 
-String _plainSurahName(String n) =>
-    n.replaceAll(RegExp('[\u064B-\u065F\u0670\u06D6-\u06ED]'), '').replaceFirst('سورة ', '');
+String _plainSurahName(String n) => n
+    // ا + maddah -> آ : the stored names spell alef-madda as two code points, and a
+    // plain mark strip would leave a bare alef (آل عمران would read ال عمران)
+    .replaceAll('\u0627\u0653', '\u0622')
+    // strip the vowel marks but KEEP U+0653 (maddah) so آل عمران / يسٓ / صٓ / قٓ keep their sign
+    .replaceAll(RegExp('[\u064B-\u0652\u0654-\u065F\u0670\u06D6-\u06ED]'), '')
+    .replaceFirst('سورة ', '');
 
-const double _kSideGap = 12.0;
+/// The surah name as it appears in the banner: every mark kept (the reference app shows
+/// "سُورَةُ الرَّحْمَنِ" fully vowelled), only the codepoints that a UI font cannot draw
+/// are normalised: alef+maddah -> آ, and the Quranic sukun (U+06E1) -> a plain sukun.
+String _surahNameTashkeel(String n) => n
+    .replaceAll('\u0627\u0653', '\u0622')
+    .replaceAll('\u06E1', '\u0652')
+    .trim();
+
+const double _kSideGap = 6.0;
 const int _kBaseLines = 15;
 
 /// Test hook: the smallest text size laid out on [page] at [width] (null = not laid out yet).
@@ -155,6 +182,17 @@ double? qcfDebugMinFontSize(int page, double width) {
   if (f == null) return null;
   final s = f.fs.where((e) => e > 0).toList();
   return s.isEmpty ? null : s.reduce(math.min);
+}
+
+/// Test hook: the median line font size laid out on [page] at [width].
+double? qcfDebugMedFontSize(int page, double width) {
+  _Fit? f = _QcfBodyState._cache['${page}_${width.round()}'];
+  if (f == null) {
+    for (final e in _QcfBodyState._cache.entries) {
+      if (e.key.startsWith('${page}_')) { f = e.value; break; }
+    }
+  }
+  return f?.median;
 }
 
 /// Test hook: the separator span width in em (measured once from the real font).
@@ -183,6 +221,9 @@ class MushafPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Qcf.ready(page.p)) {
+      return _QcfBody(page: page, playingG: playingG, onTapAyah: onTapAyah);
+    }
     return FutureBuilder<bool>(
       future: Qcf.ensure(page.p),
       builder: (ctx, snap) {
@@ -215,16 +256,28 @@ class _QcfBodyState extends State<_QcfBody> {
     super.dispose();
   }
 
-  TextStyle _style(int fp, double fs, Color c, {Color? bg}) => TextStyle(
+  TextStyle _style(int fp, double fs, Color c, {Color? bg, double embolden = 0}) => TextStyle(
         fontFamily: Qcf.family(fp),
         fontSize: fs,
         height: 1.0,
         color: c,
         backgroundColor: bg,
+        // Controlled emboldening: a ring of zero-blur shadows thickens the glyph
+        // without touching its advance width, so the lines never reflow.
+        shadows: embolden <= 0
+            ? null
+            : [
+                for (var i = 0; i < 8; i++)
+                  Shadow(
+                    color: c,
+                    offset: Offset(math.cos(i * math.pi / 4) * embolden, math.sin(i * math.pi / 4) * embolden),
+                    blurRadius: 0,
+                  ),
+              ],
       );
 
-  _Fit _fit(double w, List rows) {
-    final key = '${widget.page.p}_${w.round()}';
+  _Fit _fit(double w, List rows, bool light) {
+    final key = '${widget.page.p}_${w.round()}_$light';
     return _cache.putIfAbsent(key, () {
       final raw = <double>[];
       for (final r in rows) {
@@ -233,7 +286,7 @@ class _QcfBodyState extends State<_QcfBody> {
           text: TextSpan(children: [
             for (var k = 0; k < (r[1] as List).length; k++) ...[
               if (k > 0)
-                const TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: 60, height: 1.0)),
+                const TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: 10, height: 1.0)),
               TextSpan(text: (r[1] as List)[k][0] as String, style: _style((r[1] as List)[k][3] as int, 100, Colors.black)),
             ],
           ]),
@@ -243,13 +296,15 @@ class _QcfBodyState extends State<_QcfBody> {
         raw.add(100 * w / tp.width);
       }
       final sorted = raw.where((e) => e > 0).toList()..sort();
-      final med = math.min(sorted.isEmpty ? 24.0 : sorted[sorted.length ~/ 2], w * (widget.page.p <= 2 ? 0.073 : 0.066));
+      // ONE glyph size for the whole page: the size at which this page's own longest
+      // line still fits. Per-row scaling made the lines on a page differ in size, which
+      // is what read as "the font size keeps changing".
+      final med = math.min(sorted.isEmpty ? 24.0 : sorted.first, w * (widget.page.p <= 2 ? 0.150 : 0.140));
       final fs = <double>[];
       final cen = <bool>[];
       for (final f in raw) {
-        final short = f > med * _kMaxGrowOverMedian;
-        fs.add(f == 0 ? 0 : (short ? med : f));
-        cen.add(short);
+        fs.add(f == 0 ? 0 : med);
+        cen.add(true);
       }
       return _Fit(med, fs, cen);
     });
@@ -267,11 +322,29 @@ class _QcfBodyState extends State<_QcfBody> {
       for (final r in qrows) if ((r as List)[0] == 1) r[1] as int,
     };
     final firstText = qrows.cast<List>().firstWhere((r) => r[0] == 0, orElse: () => const [3]);
-    if (firstText[0] == 0 && names.isEmpty) {
-      // no surah starts on this page: the header keeps the surah the page continues
+    // Does this page OPEN a surah (its first ayah is on this page)? Then the banner goes on top,
+    // exactly like the reference app, even though the corner label already carries the name.
+    // A banner already sitting at the very top of the body means this surah is covered;
+    // any other banner on the page belongs to a surah that starts further down.
+    final firstRowBanner = qrows.isNotEmpty && (qrows.first as List)[0] == 1 ? (qrows.first as List)[1] as int : -1;
+    var startsSurah = false;
+    var startSurahN = 0;
+    if (firstText[0] == 0) {
+      final (s0, a0) = QuranRepository.byGlobal((firstText[1] as List).first[1] as int);
+      if (a0.i == 1) {
+        startsSurah = true;
+        startSurahN = s0.n;
+      }
+    }
+    // The header lists ONLY the surahs that BEGIN on this page: the one the page opens
+    // with, plus one for each banner row below it. When no surah begins here, it names the
+    // surah the page is continuing, so the corner is never left blank.
+    if (startsSurah) names.add(startSurahN);
+    if (names.isEmpty && firstText[0] == 0) {
       final (sFirst, _) = QuranRepository.byGlobal((firstText[1] as List).first[1] as int);
       names.add(sFirst.n);
     }
+    final sparse = qrows.length < _kBaseLines;
     final headerNames = (names.toList()..sort()).map((n) => _plainSurahName(QuranRepository.surahs[n - 1].name)).join(' ');
     for (final r in _rec) { r.dispose(); }
     _rec.clear();
@@ -282,96 +355,160 @@ class _QcfBodyState extends State<_QcfBody> {
         top: false,
         minimum: const EdgeInsets.only(bottom: 6),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(_kSideGap, 4, _kSideGap, 4),
-          child: Column(children: [
-            // header: surah name on the left, juz on the right (same as the printed-mushaf apps)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+          child: LayoutBuilder(builder: (ctx, box) {
+            final H = box.maxHeight;
+            final headerRow = Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: SizedBox(
-                height: 28,
+                height: 22,
                 child: Row(textDirection: TextDirection.ltr, children: [
                   Text(headerNames, style: meta, textDirection: TextDirection.rtl),
                   const Spacer(),
                   Text('الجزء ${_juz[page.juz - 1]}', style: meta, textDirection: TextDirection.rtl),
                 ]),
               ),
-            ),
-            Expanded(
-              child: LayoutBuilder(builder: (ctx, c) {
-                final slots = qrows.isEmpty ? _kBaseLines : qrows.length; // the page's own line count fills the frame
-                final lineH = math.min(c.maxHeight / slots, c.maxWidth * _kMaxPitchOverWidth);
-                final fit = _fit(c.maxWidth, qrows);
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < qrows.length; i++)
-                      SizedBox(height: lineH, width: c.maxWidth, child: _row(ctx, qrows[i] as List, fit, i, lineH)),
-                  ],
-                );
-              }),
-            ),
-            SizedBox(
-              height: 32,
-              child: Align(
-                alignment: page.p.isOdd ? Alignment.centerRight : Alignment.centerLeft,
-                child: _PagePill(page: page.p, hizb: Qcf.hizbLabel(page.p), grey: grey, fg: cs.onSurface.withOpacity(.85)),
+            );
+            final topBanner = startsSurah && !sparse && firstRowBanner != startSurahN;
+            Widget textBlock(double h) => LayoutBuilder(builder: (ctx, c) {
+                  final fit = _fit(c.maxWidth, qrows, Theme.of(ctx).brightness == Brightness.light);
+                  final n = math.max(qrows.length, 1);
+                  // The reference spaces the lines so that the LAST line's ink lands on
+                  // the bottom of the block: n lines sit on n-1 gaps of pitch, and each
+                  // line is bottom-aligned in its own slot.
+                  final lineH = h / n;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < qrows.length; i++)
+                        SizedBox(
+                          height: lineH,
+                          width: c.maxWidth,
+                          child: _row(ctx, qrows[i] as List, fit, i, lineH),
+                        ),
+                    ],
+                  );
+                });
+            final badge = Align(
+              alignment: page.p.isOdd ? Alignment.centerRight : Alignment.centerLeft,
+              child: _SepiaPageBadge(page: page.p, rub: _rubLabel(page.p)),
+            );
+            {
+              // Ayah's measured geometry on a 720x1600 page, as fractions of the height:
+              // header 9.6%, first text line top 14.9%, last line bottom 90.1%,
+              // page-number badge centred 93.1%.
+              const headTop = 0.096, textTop = 0.140, textBot = 0.901, badgeMid = 0.931;
+              const bannerH = 0.055;
+              final blockTop = textTop + (topBanner ? bannerH : 0.0);
+              return Stack(children: [
+                Positioned(top: headTop * H, left: 4, right: 4, height: 22, child: headerRow),
+                if (topBanner)
+                  Positioned(
+                    top: textTop * H,
+                    left: 0,
+                    right: 0,
+                    height: bannerH * H,
+                    child: LayoutBuilder(builder: (ctx, c) => _banner(ctx, startSurahN, c.maxWidth * 0.10)),
+                  ),
+                Positioned(
+                  top: blockTop * H,
+                  left: 0,
+                  right: 0,
+                  height: (textBot - blockTop) * H,
+                  child: textBlock((textBot - blockTop) * H),
+                ),
+                Positioned(top: (badgeMid * H) - 13, left: 4, right: 4, height: 26, child: badge),
+              ]);
+            }
+            return Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+                child: headerRow,
               ),
-            ),
-          ]),
+              if (topBanner)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 8),
+                  child: LayoutBuilder(
+                    builder: (ctx, c) => _banner(ctx, startSurahN, c.maxWidth * 0.10),
+                  ),
+                ),
+              Expanded(
+                child: LayoutBuilder(builder: (ctx, c) {
+                  final fit = _fit(c.maxWidth, qrows, Theme.of(ctx).brightness == Brightness.light);
+                  final n = math.max(qrows.length, 1);
+                  final lineH = math.min(
+                    math.max(fit.median * 1.45, c.maxHeight / n),
+                    fit.median * 2.0,
+                  );
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < qrows.length; i++)
+                        SizedBox(height: lineH, width: c.maxWidth, child: _row(ctx, qrows[i] as List, fit, i, lineH)),
+                    ],
+                  );
+                }),
+              ),
+              SizedBox(height: 26, child: badge),
+            ]);
+          }),
         ),
       ),
     );
   }
 
+
+  /// The quarter/hizb label the footer shows on the page where a rub' begins
+  /// ("1/4 الحزب 54" style). Returns null when no rub' starts here.
+  String? _rubLabel(int p) {
+    for (final r in QuranRepository.rubs) {
+      if (r.page != p) continue;
+      final hizb = ((r.n - 1) ~/ 4) + 1;
+      final q = ((r.n - 1) % 4) + 1;
+      return q == 4 ? 'الحزب ${arabicNum(hizb)}' : '${arabicNum(q)}/٤ الحزب ${arabicNum(hizb)}';
+    }
+    return null;
+  }
+
+  /// The surah name banner: the surah name drawn as text where the page opens a
+  /// surah. The licensed band artwork is deliberately not part of this build.
+  Widget _banner(BuildContext ctx, int n, double maxH) {
+    final dark = Theme.of(ctx).brightness == Brightness.dark;
+    return LayoutBuilder(builder: (ctx, c) {
+      final w = c.maxWidth;
+      final h = math.max(24.0, maxH);
+      return Center(
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: w * 0.345, vertical: h * 0.10),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _surahNameTashkeel(QuranRepository.surahs[n - 1].name),
+                textDirection: TextDirection.rtl,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Amiri',
+                  fontWeight: FontWeight.w700,
+                  fontSize: h * 0.52,
+                  height: 1.05,
+                  color: dark ? Colors.white : const Color(0xFF3A2C10),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   Widget _row(BuildContext ctx, List r, _Fit fit, int idx, double lineH) {
     final cs = Theme.of(ctx).colorScheme;
     switch (r[0] as int) {
-      case 1: // surah banner: the Ayah arabesque frame (traced from his screenshot), Islam gold
-        final n = r[1] as int;
-        return LayoutBuilder(builder: (ctx, c) {
-          final w = math.min(c.maxWidth * .97, lineH * _kFrameAspect);
-          final h = w / _kFrameAspect;
-          return Center(
-            child: SizedBox(
-              width: w,
-              height: h,
-              child: Stack(alignment: Alignment.center, children: [
-                Positioned.fill(
-                  child: ColorFiltered(
-                    colorFilter: ColorFilter.mode(
-                      Theme.of(ctx).brightness == Brightness.dark ? kGold : const Color(0xFFB0863A),
-                      BlendMode.srcIn,
-                    ),
-                    child: Image(
-                      image: MushafFrame.image,
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: w * .34,
-                  height: h * .64,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: Text(
-                      String.fromCharCode(0xF100 + n - 1),
-                      style: TextStyle(
-                        fontFamily: 'SurahNames',
-                        fontSize: 80,
-                        height: 1,
-                        color: Theme.of(ctx).brightness == Brightness.dark
-                            ? const Color(0xFFF3E4BE)
-                            : const Color(0xFF7E6027),
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-          );
-        });
+      case 1: // surah banner
+        return _banner(ctx, r[1] as int, lineH);
       case 2: // basmala, stretched across the line with kashida
         return Center(child: _Basmala(fs: fit.median, color: cs.onSurface));
       case 3:
@@ -380,118 +517,658 @@ class _QcfBodyState extends State<_QcfBody> {
     final fs = fit.fs[idx];
     final spans = <InlineSpan>[];
     var firstWord = true;
+    var off = 0;
+    int? runStart, runEnd;
+    final light = cs.brightness == Brightness.light;
+    final badges = <_AyahBadge>[];
     for (final wd in (r[1] as List)) {
       final g = wd[1] as int;
       if (!firstWord) {
         // display-only gap between words: a fixed box, so it does not depend on the page font having a space glyph
-        spans.add(TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .6, height: 1.0)));
+        spans.add(TextSpan(text: ' ', style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .10, height: 1.0)));
+        off += 1;
       }
       firstWord = false;
       final rec = TapGestureRecognizer()..onTap = () => widget.onTapAyah(g);
       _rec.add(rec);
+      final txt = wd[0] as String;
+      if (g == widget.playingG) {
+        runStart ??= off;
+        runEnd = off + txt.length;
+      }
+      final marker = wd[2] == 1;
+      final bookmark = appState.bookmarkColorOf(g);
+      final badge = marker && bookmark == null;
+      if (badge) {
+        final (_, ay) = QuranRepository.byGlobal(g);
+        badges.add(_AyahBadge(off, txt.length, ay.i, arabicNum(ay.i), Qcf.family(wd[3] as int)));
+      }
       spans.add(TextSpan(
-        text: wd[0] as String,
+        text: txt,
         recognizer: rec,
-        style: _style(
-          wd[3] as int,
-          fs,
-          wd[2] == 1 ? _markerColor(g) : cs.onSurface,
-          bg: g == widget.playingG ? cs.primary.withOpacity(.22) : null,
-        ),
+        style: _style(wd[3] as int, fs,
+            marker ? (badge ? (light ? const Color(0xFFAC9279) : kGold) : (bookmark ?? (light ? const Color(0xFFAC9279) : kGold))) : cs.onSurface,
+            embolden: marker ? 0 : fs * 0.003),
       ));
+      off += txt.length;
+    }
+    final span = TextSpan(children: spans);
+    final tp = TextPainter(
+      text: span,
+      textDirection: TextDirection.rtl,
+      textScaler: TextScaler.noScaling,
+    )..layout();
+    // One block behind the WHOLE ayah (not a box per word), grown vertically so the
+    // tashkeel sits inside the highlight instead of poking out above or below it.
+    Rect? hl;
+    if (runStart != null && runEnd != null && runEnd > runStart) {
+      final boxes = tp.getBoxesForSelection(TextSelection(baseOffset: runStart, extentOffset: runEnd));
+      if (boxes.isNotEmpty) {
+        var l = boxes.first.left, r = boxes.first.right, t = boxes.first.top, b = boxes.first.bottom;
+        for (final bx in boxes) {
+          l = math.min(l, bx.left);
+          r = math.max(r, bx.right);
+          t = math.min(t, bx.top);
+          b = math.max(b, bx.bottom);
+        }
+        hl = Rect.fromLTRB(l, t, r, b);
+      }
+    }
+    // The marker glyph keeps its own width, so line and word spacing never move;
+    // the badge is painted over it and the glyph itself is transparent.
+    if (badges.isNotEmpty) {
+      for (final b in badges) {
+        final boxes = tp.getBoxesForSelection(
+            TextSelection(baseOffset: b.start, extentOffset: b.start + b.len));
+        if (boxes.isEmpty) continue;
+        var l = boxes.first.left, r = boxes.first.right, t = boxes.first.top, bt = boxes.first.bottom;
+        for (final bx in boxes) {
+          l = math.min(l, bx.left);
+          r = math.max(r, bx.right);
+          t = math.min(t, bx.top);
+          bt = math.max(bt, bx.bottom);
+        }
+        b.rect = Rect.fromLTRB(l, t, r, bt);
+        // The marker glyph's own ink box: its line's baseline plus the glyph's ink
+        // extents in the font (Circle component: x 37..1514, y -419..1406 of 2048 em).
+        double? base;
+        for (final m in tp.computeLineMetrics()) {
+          if (bt > m.baseline - m.ascent - 1 && t < m.baseline + m.descent + 1) {
+            base = m.baseline;
+            break;
+          }
+        }
+        if (base == null) continue;
+        b.base = base;
+      }
+      badges.removeWhere((b) => b.rect == null);
     }
     return Center(
-      child: Text.rich(
-        TextSpan(children: spans),
-        textDirection: TextDirection.rtl,
-        softWrap: false,
-        overflow: TextOverflow.visible,
+      child: SizedBox(
+        width: tp.width,
+        height: tp.height,
+        child: CustomPaint(
+          painter: _AyahHighlight(rect: hl, color: cs.primary.withOpacity(.22), pad: fs * .22),
+          foregroundPainter: (badges.isEmpty || MushafFrame.debugHideBadges) ? null : _AyahBadges(badges, fs, fillColor: light ? const Color(0xFFF0E4D6) : cs.surface, inkColor: light ? const Color(0xFFC9B9A3) : kGold, pageBg: light ? const Color(0xFFFFF9F1) : Theme.of(ctx).scaffoldBackgroundColor, digitColor: light ? const Color(0xFF41382C) : kGold),
+          child: Text.rich(
+            span,
+            textDirection: TextDirection.rtl,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+          ),
+        ),
       ),
     );
   }
-
-  Color _markerColor(int g) => appState.bookmarkColorOf(g) ?? kGold;
 }
 
+/// The number laid out from the font's own Arabic-Indic digits, left to right.
+TextPainter glyphDigits(String s, double size, Color color, String family, {double embolden = 0}) => TextPainter(
+      text: TextSpan(
+          text: s,
+          style: TextStyle(
+            fontFamily: family,
+            fontSize: size,
+            height: 1.0,
+            color: color,
+            // A ring of zero-blur shadows thickens the stroke without moving the
+            // glyph or changing its advance, so our number covers the baked one.
+            shadows: embolden <= 0
+                ? null
+                : [
+                    for (var i = 0; i < 8; i++)
+                      Shadow(
+                        color: color,
+                        offset: Offset(math.cos(i * math.pi / 4) * embolden, math.sin(i * math.pi / 4) * embolden),
+                        blurRadius: 0,
+                      ),
+                  ],
+          )),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    )..layout();
 
-/// Basmala justified across the line with kashida (display only, the stored text is untouched).
+/// Ink box of the number baked into each marker glyph, measured off the rendered
+/// badge-free pages: four fractions of the medallion's own height, relative to its
+/// centre, packed as dx0 | dx1<<11 | dy0<<22 | dy1<<33 after +0.5 and x1000.
+const List<int> _bakedBoxes = <int>[
+  0x4ec519171ba, 0x4e85191f9a4, 0x4e85192e982, 0x4e8519239a3, 0x4e862d229a3, 0x4e85192e9a1,
+  0x4e85192e98b, 0x4e85193418b, 0x4f8519289a3, 0x4e85193a177, 0x4f85193a182, 0x4f851945974,
+  0x4e851951146, 0x4f85195115d, 0x4e85195115d, 0x4e851951151, 0x4e85195114a, 0x4f85196893a,
+  0x4e85195715d, 0x4e851945974, 0x4e85195115d, 0x4e85194b946, 0x4e85195d12e, 0x4e85195a951,
+  0x4e851951151, 0x4e85196093e, 0x4f851960933, 0x4e85196294a, 0x4e85195d151, 0x4e85195115d,
+  0x4e851966146, 0x4e85196612e, 0x4e851971905, 0x4e85196e931, 0x4e851968946, 0x4e851974120,
+  0x4e851971912, 0x4e851968933, 0x4e85196e92e, 0x4e85194418b, 0x4e851945982, 0x4e851951174,
+  0x4f85195d146, 0x4e85196615d, 0x4f85196615d, 0x4e85195d15d, 0x4e851951146, 0x4e85197413a,
+  0x4e85195d160, 0x4ba60949960, 0x4e85194795d, 0x4e851945936, 0x4e85195d123, 0x4f85195d146,
+  0x49e5d15a946, 0x4e85195d146, 0x4e84f96293e, 0x4e85196892e, 0x4e85195a946, 0x4e85194f15f,
+  0x4f851951160, 0x4e85195a95d, 0x4e85196892e, 0x4f851968946, 0x4f051962942, 0x4e85196893a,
+  0x4e851971946, 0x4e85197f92e, 0x4e851966146, 0x4e85195515d, 0x4f85195a946, 0x4e85196293e,
+  0x4e85197190b, 0x4f05196612e, 0x4e85195d13a, 0x4e85197191a, 0x4e851971917, 0x4e85196e933,
+  0x4e85196892e, 0x4e851955160, 0x4e851951160, 0x4e85195a946, 0x4e851966123, 0x4e85196892e,
+  0x4e85196893e, 0x4f85196093e, 0x4f851960933, 0x4e85197c917, 0x4e851966146, 0x4f05194596e,
+  0x4f851945974, 0x4f85194f15d, 0x4f85195d146, 0x4e85195a94a, 0x4f85195a94a, 0x4e85195d14a,
+  0x4e85195d146, 0x4f85196a11c, 0x4f85195d155, 0x4f85196614a, 0x4f851968946, 0x4f85197191c,
+  0x4f851974100, 0x4f85197c927, 0x4f851978927, 0x4f05197411c, 0x4f051974105, 0x4f85197f927,
+  0x4e85197c92e, 0x4e851968946, 0x4f850966148, 0x4e851968929, 0x4f851971905, 0x4f851974123,
+  0x4e85197412e, 0x4e851974127, 0x4e851974117, 0x4e851982900, 0x4f85197191c, 0x4f85196a146,
+  0x4f85197412e, 0x4e85197410b, 0x4f85197c8e9, 0x4f85197f91c, 0x4f85197e125, 0x4f851988105,
+  0x4f05197f8e9, 0x4e851917117, 0x4f85197f91c, 0x4f051974122, 0x4f85197e10b, 0x4e85197e0e9,
+  0x4e84d97f8f1, 0x4e851990905, 0x4f05198b905, 0x4f85551d0fa, 0x4e8519858e9, 0x4e85192e900,
+  0x4e85198b8f4, 0x4f84f96b946, 0x4f851971946, 0x4e85196890b, 0x4f84f97c8ef, 0x4f85197f917,
+  0x4f84f988111, 0x4f84f97c91c, 0x4f851971905, 0x4f84f9108f4, 0x4f84f97c91c, 0x4f85197a127,
+  0x4e85197f92e, 0x4f84f97a0f4, 0x4e85197f8e3, 0x4f84f988105, 0x4e85197f900, 0x4f851985900,
+  0x4e85197f8e9, 0x4f8519170f4, 0x4f851982900, 0x4f851974133, 0x4e85197192e, 0x4f84f971905,
+  0x4e85197f8e9, 0x4f84f97c90b, 0x4e851985917, 0x4f851982905, 0x4e85197f8eb, 0x4f8525168f7,
+  0x4f85257e906, 0x5005197412e, 0x4f05197e91a, 0x4f0519740ee, 0x4e85197f8e3, 0x4f84f98810e,
+  0x4f050989917, 0x4f851922103, 0x4e8519838e9, 0x4f851922105, 0x4f84f987100, 0x50251977123,
+  0x4f84f97a12e, 0x4f84f9770fa, 0x4f05097e0f4, 0x4f84f98f905, 0x4f84f98b100, 0x4f850985111,
+  0x4e8519858f4, 0x4f0519228e9, 0x4e851989911, 0x4f05196892e, 0x4f051974131, 0x4f05196a11a,
+  0x4e85097a0f7, 0x4e851985917, 0x4e85197f917, 0x4f05197f917, 0x5085097a0f7, 0x4f85090e0ec,
+  0x4f05097b914, 0x4f851972946, 0x4e851966146, 0x4e85197412e, 0x4e851974100, 0x4e851974117,
+  0x4f84f97191c, 0x4f84f97c92e, 0x50850970108, 0x4f84f944105, 0x4f05097b91f, 0x4f84f97412d,
+  0x4e85196e923, 0x4f84f971905, 0x4f0509788e0, 0x50850987114, 0x4e85198b917, 0x4e85197f900,
+  0x4e8519740e9, 0x4e85190e8e3, 0x5085097b908, 0x4e85197412e, 0x5085097890e, 0x4e8519740e9,
+  0x4f05357e0d5, 0x4e85197f900, 0x4e85197f900, 0x4e85198b8d1, 0x4f05097e0ec, 0x4e85198b900,
+  0x4f855588105, 0x4e85197f900, 0x4e85193a100, 0x4e85197a0dd, 0x4e84b97f8d1, 0x4e8519970e9,
+  0x4f84f993905, 0x4f8555220d8, 0x4cc4f9828cd, 0x5165192e8d1, 0x4e85192e8d1, 0x4f84f971933,
+  0x5165197f92e, 0x4f84f971905, 0x4e85197f8e9, 0x4e85198b917, 0x4f84f988105, 0x5165197f900,
+  0x4e85197f8e9, 0x4e84b9170d1, 0x4e85198590b, 0x4e85197f917, 0x4f84f97191c, 0x4e8519740e9,
+  0x4e85197f8d1, 0x5165197f900, 0x4e85198b900, 0x4e85197f8e9, 0x4f84f97c8d8, 0x4f84f9108e3,
+  0x4f84f988105, 0x4f84f97c905, 0x51651951117, 0x4f84f9718d8, 0x4f84f97c8d8, 0x4e8519970e9,
+  0x4f84f9880ef, 0x4e8519910dd, 0x4cc4f97c8d8, 0x4f85551c0e3, 0x4f84f92d0ef, 0x4f85557c905,
+  0x4f84f9388ef, 0x4e8519740d1, 0x4f84f97c8c1, 0x4e8519910dd, 0x5165198b8e9, 0x4e8519228d1,
+  0x4e85197f8d1, 0x5165192e8e9, 0x4e8519288dd, 0x51651974117, 0x4e851974117, 0x4f84f9718ef,
+  0x4f84f97c8d8, 0x516519910f4, 0x4e85198b8e9, 0x4e8519858f4,
+];
+
+class _AyahBadge {
+  final int start, len;
+  final int n;
+  final String number;
+  final String family;
+  Rect? rect;
+  /// The marker glyph's line baseline on the page, from the text layout.
+  double? base;
+  _AyahBadge(this.start, this.len, this.n, this.number, this.family);
+}
+
+class _AyahBadges extends CustomPainter {
+  final List<_AyahBadge> badges;
+  final double fs;
+  final Color fillColor;
+  final Color inkColor;
+  final Color pageBg;
+  final Color digitColor;
+  _AyahBadges(this.badges, this.fs, {required this.fillColor, required this.inkColor, required this.pageBg, required this.digitColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fill = Paint()
+      ..style = PaintingStyle.fill
+      ..color = fillColor;
+    for (final b in badges) {
+      final r0 = b.rect;
+      final base = b.base;
+      if (r0 == null || base == null) continue;
+      final sc = fs / 2048.0;
+      // The page already draws the marker medallion itself, so the painter never
+      // redraws or covers it. All that is left is the number baked into that glyph:
+      // cover that exact ink box and draw the number again from the font's digits.
+      final ringH = 1825.0 * sc; // Circle component bbox: y -418..1406 of 2048 em
+      final ringCx = r0.center.dx + ringH * 0.119;
+      final ringCy = base - 493.5 * sc + ringH * 0.167;
+      if (b.n < 1 || b.n > 286) continue;
+      final packed = _bakedBoxes[b.n - 1];
+      const kBoxScale = 1.0;
+      final dx0 = ((packed & 0x7FF) - 500) / 1000.0 * kBoxScale;
+      final dx1 = (((packed >> 11) & 0x7FF) - 500) / 1000.0 * kBoxScale;
+      final dy0 = (((packed >> 22) & 0x7FF) - 500) / 1000.0 * kBoxScale;
+      final dy1 = (((packed >> 33) & 0x7FF) - 500) / 1000.0 * kBoxScale;
+      // The baked number's own ink box, in page pixels. It sits inside the medallion's
+      // opening by construction, so the cover can never cross the ring.
+      // The medallion the page draws is the marker glyph's ring contour: 2479 units at
+      // the page font's 2500 upem, so 0.9916 of the font size.
+      final medH = fs * 1.005;
+      final bx0 = ringCx + dx0 * medH;
+      final bx1 = ringCx + dx1 * medH;
+      final by0 = ringCy - dy1 * medH;
+      final by1 = ringCy - dy0 * medH;
+      final bakedW = bx1 - bx0;
+      final bakedH = by1 - by0;
+      final bcx = (bx0 + bx1) / 2.0;
+      final bcy = (by0 + by1) / 2.0;
+      // Ink metrics of the font's own digits (U+0660..U+0669, upem 2048).
+      const adv = <double>[277.0, 311.0, 370.0, 505.0, 417.0, 380.0, 459.0, 491.0, 519.0, 434.0];
+      const inkL = <double>[51.33, 58.11, 54.48, 63.0, 56.5, 48.0, 55.44, 65.9, 66.0, 57.83];
+      const inkR = <double>[202.33, 235.94, 294.0, 432.25, 339.33, 316.0, 393.14, 414.0, 434.0, 353.08];
+      const inkB = <double>[209.83, 1.0, -0.04, 0.0, -2.0, 87.0, 0.0, -1.0, -3.08, -3.76];
+      const inkT = <double>[401.88, 553.14, 542.96, 543.0, 548.74, 463.0, 546.0, 547.41, 545.0, 544.0];
+      final digits = b.n.toString().split('').map(int.parse).toList();
+      var penX = 0.0;
+      var ixL = 1e9, ixR = -1e9, iyB = 1e9, iyT = -1e9;
+      for (final d in digits) {
+        ixL = math.min(ixL, penX + inkL[d]);
+        ixR = math.max(ixR, penX + inkR[d]);
+        iyB = math.min(iyB, inkB[d]);
+        iyT = math.max(iyT, inkT[d]);
+        penX += adv[d];
+      }
+      // Uniform scale only: fit our ink inside the baked number's box, matching it
+      // exactly in the tighter of the two dimensions so nothing spills past the baked
+      // ink and the stroke weight stays true.
+      final fsH = bakedH * 2048.0 / (iyT - iyB);
+      final fsW = bakedW * 2048.0 / (ixR - ixL);
+      final fsD = math.min(fsH, fsW);
+      final scD = fsD / 2048.0;
+      final num = glyphDigits(arabicNum(b.n), fsD, digitColor, 'HafsSmart');
+      final ascD = num.computeDistanceToActualBaseline(TextBaseline.alphabetic) ?? fsD * 0.8;
+      final ourW = (ixR - ixL) * scD;
+      // Cover exactly the baked number's own ink box: the baked ink IS the digit, so a
+      // cover equal to its box erases it and nothing else. The box sits inside the
+      // medallion's opening by construction, so the cover cannot reach the ring.
+      canvas.drawRect(
+          Rect.fromLTRB(bx0, by0, bx1, by1), Paint()..color = pageBg);
+      final numX = (bx0 + bx1) / 2.0 - (ixL + ixR) / 2.0 * scD;
+      final numY = (by0 + by1) / 2.0 - ascD + (iyT + iyB) / 2.0 * scD;
+      num.paint(canvas, Offset(numX, numY));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AyahBadges old) => true;
+}
+
+/// The playing ayah's highlight: one rounded block per line segment, taller than the
+/// text box so the diacritics are inside it.
+class _AyahHighlight extends CustomPainter {
+  final Rect? rect;
+  final Color color;
+  final double pad;
+  const _AyahHighlight({required this.rect, required this.color, required this.pad});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = rect;
+    if (r == null) return;
+    final box = Rect.fromLTRB(r.left - pad * .35, r.top - pad, r.right + pad * .35, r.bottom + pad);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, Radius.circular(pad * .45)),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AyahHighlight old) => old.rect != rect || old.color != color || old.pad != pad;
+}
+
+/// The basmala as the reference app draws it: one continuous joined line with a thin
+/// rule beneath it. Amiri joins the letters (the page fonts have no space glyph, which is
+/// why the old version padded with filler spaces and looked broken into pieces). It is
+/// sized from the page's own type size and never blown up, so it reads as part of the page.
 class _Basmala extends StatelessWidget {
   final double fs;
   final Color color;
   const _Basmala({required this.fs, required this.color});
 
+  /// The basmala sits about one and a half body lines tall and never wider than the
+  /// column: on a short page the page's own type size is large, so it is capped by width.
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (ctx, c) {
-        String build(int n) {
-          final k = '\u0640' * n;
-          return mushafDisplay('بِسْ${k}مِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِي${k}مِ');
-        }
-        final target = c.maxWidth * 0.62;
-        var n = 0;
-        for (; n < 30; n++) {
-          final tp = TextPainter(
-            text: TextSpan(text: build(n), style: TextStyle(fontFamily: kMushafFont, fontSize: fs)),
-            textDirection: TextDirection.rtl,
-            textScaler: TextScaler.noScaling,
-          )..layout();
-          if (tp.width >= target) break;
-        }
-        return Text(build(n), softWrap: false, style: TextStyle(fontFamily: kMushafFont, fontSize: fs, height: 1.3, color: color));
+        final size = math.min(fs, c.maxWidth * 0.072);
+        return Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  mushafDisplay('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'),
+                  textDirection: TextDirection.rtl,
+                  softWrap: false,
+                  style: TextStyle(fontFamily: kMushafFont, fontSize: size, height: 1.3, wordSpacing: -2, color: color),
+                ),
+              ],
+            ),
+          ),
+        ),
+        );
       });
 }
 
-class _PagePill extends StatelessWidget {
+/// The surah band: a mushaf surah-heading in vegetal arabesque, drawn as vector.
+///
+/// No geometry: every element is a growing stem — a rinceau that leaves the cartouche,
+/// rolls into a spiral at the corner, and carries split islimi leaves and a small palmette
+/// where it turns. A qalam-tip finial tapers into each end of the frame, and the name sits
+/// inside a slim cartouche with a fine inner rule. Hairlines only, mirrored left to right,
+/// in the app's gold — it reads as ornament at 348x42 logical px and never competes with
+/// the Quran text.
+class _BannerPainter extends CustomPainter {
+  final Color color;
+  _BannerPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final w = s.width, h = s.height;
+    final hair = math.max(0.75, h * 0.021);
+    final strong = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = hair
+      ..color = color;
+    final fine = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = hair * 0.75
+      ..color = color.withOpacity(.78);
+    final faint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = hair * 0.6
+      ..color = color.withOpacity(.45);
+    final dot = Paint()
+      ..style = PaintingStyle.fill
+      ..color = color.withOpacity(.9);
+
+    // the band: hairline outside, finer line inside
+    final outer = RRect.fromRectAndRadius(
+        Rect.fromLTWH(hair / 2, hair / 2, w - hair, h - hair), Radius.circular(h * 0.12));
+    canvas.drawRRect(outer, strong);
+    canvas.drawRRect(outer.deflate(h * 0.095), faint);
+
+    // the cartouche around the name: slim, with pointed ends and a fine inner rule
+    final x0 = w * 0.265, x1 = w * 0.735;
+    final tip = h * 0.22;
+    final cart = Path()
+      ..moveTo(x0, h / 2)
+      ..quadraticBezierTo(x0 + tip * 0.55, h * 0.12, x0 + tip, h * 0.12)
+      ..lineTo(x1 - tip, h * 0.12)
+      ..quadraticBezierTo(x1 - tip * 0.55, h * 0.12, x1, h / 2)
+      ..quadraticBezierTo(x1 - tip * 0.55, h * 0.88, x1 - tip, h * 0.88)
+      ..lineTo(x0 + tip, h * 0.88)
+      ..quadraticBezierTo(x0 + tip * 0.55, h * 0.88, x0, h / 2)
+      ..close();
+    canvas.drawPath(cart, strong);
+    canvas.save();
+    canvas.translate(w / 2, h / 2);
+    canvas.scale(0.982, 0.84);
+    canvas.translate(-w / 2, -h / 2);
+    canvas.drawPath(cart, faint);
+    canvas.restore();
+
+    /// A split islimi leaf: two mirrored curves meeting in a point, laid along [dir].
+    Path leaf(Offset at, double dirAngle, double len, double wide) {
+      final d = Offset(math.cos(dirAngle), math.sin(dirAngle));
+      final n = Offset(-d.dy, d.dx);
+      final tipP = at + d * len;
+      final p = Path()..moveTo(at.dx, at.dy);
+      p.cubicTo(
+        (at + d * len * 0.30 + n * wide).dx, (at + d * len * 0.30 + n * wide).dy,
+        (at + d * len * 0.75 + n * wide * 0.55).dx, (at + d * len * 0.75 + n * wide * 0.55).dy,
+        tipP.dx, tipP.dy,
+      );
+      p.cubicTo(
+        (at + d * len * 0.75 - n * wide * 0.55).dx, (at + d * len * 0.75 - n * wide * 0.55).dy,
+        (at + d * len * 0.30 - n * wide).dx, (at + d * len * 0.30 - n * wide).dy,
+        at.dx, at.dy,
+      );
+      return p;
+    }
+
+    /// A rolling spiral — the scroll the rinceau ends in.
+    Path spiral(Offset c, double r0, double r1, double turns, double start) {
+      final p = Path();
+      const steps = 40;
+      for (var i = 0; i <= steps; i++) {
+        final t = i / steps;
+        final a = start + t * turns * 2 * math.pi;
+        final r = r0 + (r1 - r0) * t;
+        final pt = Offset(c.dx + math.cos(a) * r, c.dy + math.sin(a) * r);
+        if (i == 0) {
+          p.moveTo(pt.dx, pt.dy);
+        } else {
+          p.lineTo(pt.dx, pt.dy);
+        }
+      }
+      return p;
+    }
+
+    /// A small palmette: a fan of petals where the scroll turns.
+    void palmette(Offset c, double angle, double r) {
+      for (var k = -2; k <= 2; k++) {
+        final a = angle + k * 0.42;
+        canvas.drawPath(leaf(c, a, r * (1 - k.abs() * 0.14), r * 0.20), faint);
+      }
+      canvas.drawCircle(c, hair * 1.2, dot);
+    }
+
+    void side({required bool mirrored}) {
+      final bw = w * 0.265; // the end block, up to the cartouche
+      canvas.save();
+      if (mirrored) {
+        canvas.translate(w, 0);
+        canvas.scale(-1, 1);
+      }
+      final cy = h / 2;
+      final cx = bw * 0.50; // heart of the rosette
+
+      // ---- the rosette: eight split petals, a smaller inner ring, a seeded heart
+      for (var k = 0; k < 8; k++) {
+        final a = k * math.pi / 4;
+        canvas.drawPath(
+            leaf(Offset(cx + math.cos(a) * h * 0.10, cy + math.sin(a) * h * 0.10), a,
+                h * 0.27, h * 0.085),
+            fine);
+      }
+      for (var k = 0; k < 8; k++) {
+        final a = k * math.pi / 4 + math.pi / 8;
+        canvas.drawPath(
+            leaf(Offset(cx + math.cos(a) * h * 0.07, cy + math.sin(a) * h * 0.07), a,
+                h * 0.14, h * 0.05),
+            faint);
+      }
+      canvas.drawCircle(Offset(cx, cy), h * 0.072, faint);
+      canvas.drawCircle(Offset(cx, cy), hair * 1.3, dot);
+
+      // ---- two great scrolls: out of the cartouche, over and under the rosette,
+      // ending in a tight spiral at the outer end of the band
+      for (final m in [-1.0, 1.0]) {
+        final start = Offset(bw * 0.99, cy + m * h * 0.03);
+        final c1 = Offset(bw * 0.80, cy + m * h * 0.34);
+        final c2 = Offset(bw * 0.28, cy + m * h * 0.38);
+        final end = Offset(bw * 0.16, cy + m * h * 0.22);
+        canvas.drawPath(
+            Path()
+              ..moveTo(start.dx, start.dy)
+              ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, end.dx, end.dy),
+            fine);
+        canvas.drawPath(
+            spiral(end, h * 0.095, h * 0.014, 1.55, m > 0 ? 1.05 : 1.05 + math.pi), faint);
+
+        // leaves hung along the sweep, alternating sides, shrinking outward
+        for (final t in [0.14, 0.34, 0.55, 0.76]) {
+          final p01 = _cubic(start, c1, c2, end, t);
+          final p02 = _cubic(start, c1, c2, end, t + 0.05);
+          final ang = math.atan2(p02.dy - p01.dy, p02.dx - p01.dx);
+          final up = (t * 20).round().isEven ? -1.0 : 1.0;
+          canvas.drawPath(leaf(p01, ang + up * 1.15, h * (0.30 - t * 0.10), h * 0.075), faint);
+        }
+      }
+
+      // ---- two inner tendrils curling up and down off the rosette, filling the middle
+      for (final m in [-1.0, 1.0]) {
+        final start = Offset(cx - h * 0.26, cy + m * h * 0.14);
+        final c1 = Offset(cx - h * 0.40, cy + m * h * 0.32);
+        final c2 = Offset(cx - h * 0.58, cy + m * h * 0.40);
+        final end = Offset(cx - h * 0.70, cy + m * h * 0.34);
+        canvas.drawPath(
+            Path()
+              ..moveTo(start.dx, start.dy)
+              ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, end.dx, end.dy),
+            faint);
+        canvas.drawPath(
+            spiral(end, h * 0.062, h * 0.010, 1.4, m > 0 ? 0.4 : 0.4 + math.pi), faint);
+        final p01 = _cubic(start, c1, c2, end, 0.42);
+        final p02 = _cubic(start, c1, c2, end, 0.50);
+        final ang = math.atan2(p02.dy - p01.dy, p02.dx - p01.dx);
+        canvas.drawPath(leaf(p01, ang + m * 1.0, h * 0.15, h * 0.05), faint);
+      }
+
+      // ---- buds between the rosette and the cartouche
+      for (final m in [-1.0, 1.0]) {
+        canvas.drawPath(
+            leaf(Offset(bw * 0.82, cy + m * h * 0.09), m * 1.35, h * 0.21, h * 0.06), faint);
+        canvas.drawPath(
+            leaf(Offset(bw * 0.89, cy + m * h * 0.03), m * 2.35, h * 0.14, h * 0.045), faint);
+      }
+
+      // ---- the finial: a pointed bud closing the band's outer end
+      canvas.drawPath(
+          leaf(Offset(bw * 0.02, cy), math.pi, h * 0.13, h * 0.075), fine);
+      canvas.drawCircle(Offset(bw * 0.055, cy), hair * 1.2, dot);
+
+      canvas.restore();
+    }
+
+    side(mirrored: false);
+    side(mirrored: true);
+  }
+
+  static Offset _cubic(Offset a, Offset b, Offset c, Offset d, double t) {
+    final u = 1 - t;
+    return Offset(
+      u * u * u * a.dx + 3 * u * u * t * b.dx + 3 * u * t * t * c.dx + t * t * t * d.dx,
+      u * u * u * a.dy + 3 * u * u * t * b.dy + 3 * u * t * t * c.dy + t * t * t * d.dy,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _BannerPainter old) => old.color != color;
+}
+
+/// The light theme's page-number badge: an ornamented cartouche drawn as a vector,
+/// matching the reference app (double outline, scrolled ends, sepia palette) instead
+/// of a plain rounded rectangle. Dark mode keeps the plain pill.
+class _SepiaPageBadge extends StatelessWidget {
   final int page;
-  final int? hizb;
-  final Color grey, fg;
-  const _PagePill({required this.page, required this.hizb, required this.grey, required this.fg});
+  final String? rub;
+  const _SepiaPageBadge({required this.page, this.rub});
+
+  static const fill = Color(0xFFF0E4D6);
+  static const line = Color(0xFFAC9279);
+  static const soft = Color(0xFFCEB499);
+  static const ink = Color(0xFF4A3A22);
 
   @override
   Widget build(BuildContext context) {
-    final two = hizb != null;
-    const w = 112.0, h = w / 4.7;
-    final tint = Theme.of(context).brightness == Brightness.dark ? kGold : const Color(0xFFB0863A);
-    TextStyle st(double sz) => TextStyle(fontFamily: 'Amiri', fontSize: sz, color: fg, height: 1.1);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    const h = 24.0;
+    final w = rub == null ? 100.0 : 168.0;
+    final numStyle = TextStyle(
+      fontFamily: 'Amiri',
+      fontWeight: FontWeight.w700,
+      fontSize: h * 0.46,
+      height: 1.0,
+      color: dark ? kGold : ink,
+    );
     return SizedBox(
       width: w,
       height: h,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
-              child: Image(
-                image: MushafFrame.pill(two),
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.high,
-                errorBuilder: (_, __, ___) => Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(h / 2),
-                    border: Border.all(color: grey, width: 1),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(left: w * .15, right: w * .15),
-            child: Row(
-              textDirection: TextDirection.rtl,
-              children: two
-                  ? [
-                      Expanded(flex: 37, child: Center(child: Text(arabicNum(page), style: st(12.5)))),
-                      Expanded(
-                        flex: 63,
-                        child: Center(
-                          child: Text('الحزب ${arabicNum(hizb!)}', style: st(10.5), softWrap: false),
-                        ),
-                      ),
-                    ]
-                  : [Center(child: Text(arabicNum(page), style: st(12.5)))],
-            ),
-          ),
-        ],
+      child: Stack(alignment: Alignment.center, children: [
+        CustomPaint(size: Size(w, h), painter: _BadgeCartouche(dark: dark)),
+        Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: [
+          if (rub != null) ...[
+            Text(rub!, style: numStyle.copyWith(fontSize: h * 0.40, fontWeight: FontWeight.w400)),
+            Container(width: 1, height: h * 0.45, margin: const EdgeInsets.symmetric(horizontal: 7), color: soft),
+          ],
+          Text(arabicNum(page), style: numStyle),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _BadgeCartouche extends CustomPainter {
+  final bool dark;
+  _BadgeCartouche({required this.dark});
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height, w = size.width;
+    final body = Rect.fromLTWH(0, 0, w, h);
+    final outer = RRect.fromRectAndRadius(body, Radius.circular(h * 0.5));
+    canvas.drawRRect(outer, Paint()..color = dark ? Colors.transparent : _SepiaPageBadge.fill);
+    canvas.drawRRect(
+      outer.deflate(h * 0.04),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.9, h * 0.055)
+        ..color = dark ? kGold : _SepiaPageBadge.line,
+    );
+    canvas.drawRRect(
+      outer.deflate(h * 0.20),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.6, h * 0.035)
+        ..color = dark ? kGold.withOpacity(.55) : _SepiaPageBadge.soft,
+    );
+    // scrolled ends: a small pair of curls inside each rounded end
+    final curl = Paint()..color = dark ? kGold : _SepiaPageBadge.line;
+    for (final cx in <double>[h * 0.34, w - h * 0.34]) {
+      for (final cy in <double>[h * 0.33, h * 0.67]) {
+        canvas.drawCircle(Offset(cx, cy), h * 0.085, curl);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BadgeCartouche old) => old.dark != dark;
+}
+
+class _PageNumber extends StatelessWidget {
+  final int page;
+  final String? rub;
+  const _PageNumber({required this.page, this.rub});
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = Theme.of(context).brightness == Brightness.dark ? kGold : const Color(0xFFAC9279);
+    final st = TextStyle(fontFamily: 'Amiri', fontSize: 12.5, height: 1.0, color: tint);
+    return Container(
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: tint.withOpacity(.85), width: 1.0),
       ),
+      // Explicit LTR so the order never depends on the ambient direction:
+      // the hizb label sits on the left and the page number always on its right.
+      child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: [
+        if (rub != null) ...[
+          Text(rub!, style: st.copyWith(fontSize: 11.5)),
+          Container(width: 1, height: 12, margin: const EdgeInsets.symmetric(horizontal: 6), color: tint.withOpacity(.4)),
+        ],
+        Text(arabicNum(page), style: st),
+      ]),
     );
   }
 }
