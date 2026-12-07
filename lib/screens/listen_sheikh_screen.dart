@@ -3,6 +3,7 @@ import '../data/listen_data.dart';
 import '../data/listen_player.dart';
 import '../data/listen_store.dart';
 import '../data/quran_repository.dart' show arabicNum;
+import '../widgets/listen_bar.dart';
 import '../widgets/logo_mark.dart' show kGold;
 
 /// One sheikh's whole-file recordings: tap a surah to play it, download it, or
@@ -21,11 +22,6 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
   void initState() {
     super.initState();
     ListenStore.I.init();
-  }
-
-  String _fmt(Duration d) {
-    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '${arabicNum(d.inMinutes)}:${arabicNum(int.parse(s))}';
   }
 
   @override
@@ -132,46 +128,15 @@ class _ListenSheikhScreenState extends State<ListenSheikhScreen> {
     final p = ListenPlayer.I;
     final t = p.track;
     if (t == null || p.collectionId != c.id) return null;
-    final cs = Theme.of(context).colorScheme;
-    final dur = p.duration;
-    final pos = p.position;
-    final max = dur.inMilliseconds.toDouble();
-    final val = pos.inMilliseconds.toDouble().clamp(0.0, max <= 0 ? 0.0 : max);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withOpacity(.55),
-        border: Border(top: BorderSide(color: kGold.withOpacity(.3))),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(children: [
-            IconButton(
-              icon: Icon(p.isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill, color: kGold, size: 34),
-              onPressed: () => p.toggle(c.id, t, local: ListenStore.I.fileFor(c.id, t)),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t.title, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, fontWeight: FontWeight.w600)),
-                  Text(
-                    p.failed ? 'تعذّر تشغيل هذا الملف الآن' : '${_fmt(pos)} / ${_fmt(dur)}',
-                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: p.failed ? cs.error : cs.onSurface.withOpacity(.65)),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(icon: const Icon(Icons.close), onPressed: () => p.stop()),
-          ]),
-          Slider(
-            value: val,
-            max: max <= 0 ? 1 : max,
-            onChanged: max <= 0 ? null : (v) => p.seek(Duration(milliseconds: v.round())),
-          ),
-        ],
-      ),
+    return ListenBar(
+      title: t.title,
+      position: p.position,
+      duration: p.duration,
+      playing: p.isPlaying,
+      failed: p.failed,
+      onPlayPause: () => p.toggle(c.id, t, local: ListenStore.I.fileFor(c.id, t)),
+      onSeek: (d) => p.seek(d),
+      onClose: () => p.stop(),
     );
   }
 }
