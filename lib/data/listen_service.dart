@@ -1,9 +1,23 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'listen_data.dart';
+import 'listen_store.dart';
+
+/// What the player does when a recording reaches its end.
+enum ListenEndMode {
+  /// stop where it is; nothing else starts
+  off,
+
+  /// go on to the next recording in the same list
+  auto,
+
+  /// play the same recording again from the beginning
+  repeatOne,
+}
 
 /// The background audio service behind «للاستماع فقط».
 ///
@@ -15,10 +29,7 @@ class ListenAudioHandler extends BaseAudioHandler {
   ListenAudioHandler() {
     _player.playbackEventStream.listen(_broadcast);
     _player.processingStateStream.listen((s) {
-      if (s == ProcessingState.completed) {
-        _player.pause();
-        _player.seek(Duration.zero);
-      }
+      if (s == ProcessingState.completed) unawaited(_onCompleted());
     });
   }
 
@@ -28,6 +39,10 @@ class ListenAudioHandler extends BaseAudioHandler {
   String? collectionId;
   ListenTrack? track;
   bool failed = false;
+
+  /// Starts off: the first press of the end-behaviour button turns on
+  /// auto-advance, the second repeats one file, the third turns it off again.
+  ListenEndMode endMode = ListenEndMode.off;
 
   /// The app's own mark, handed to the system so the lock-screen and
   /// notification player tint from the app instead of its own default.
@@ -50,6 +65,24 @@ class ListenAudioHandler extends BaseAudioHandler {
 
   String _artistOf(String cid) => ListenLibrary.byId(cid)?.sheikh ?? '';
   String _albumOf(String cid) => ListenLibrary.byId(cid)?.title ?? '';
+
+  int get _index {
+    final cid = collectionId;
+    final t = track;
+    if (cid == null || t == null) return -1;
+    final c = ListenLibrary.byId(cid);
+    if (c == null) return -1;
+    return c.tracks.indexWhere((x) => x.id == t.id);
+  }
+
+  bool get hasNext {
+    final cid = collectionId;
+    final c = cid == null ? null : ListenLibrary.byId(cid);
+    final i = _index;
+    return c != null && i >= 0 && i + 1 < c.tracks.length;
+  }
+
+  bool get hasPrevious => _index > 0;
 
   Future<void> open(String cid, ListenTrack t, {File? local}) async {
     collectionId = cid;
@@ -76,18 +109,94 @@ class ListenAudioHandler extends BaseAudioHandler {
         mediaItem.add(cur.copyWith(duration: d));
       }
       await play();
+      _push();
     } catch (_) {
       failed = true;
       await _player.stop();
+      _push();
     }
   }
 
-  void _broadcast(PlaybackEvent e) {
+  Future<void> next() async {
+    final cid = collectionId;
+    final c = cid == null ? null : ListenLibrary.byId(cid);
+    final i = _index;
+    if (c == null || i < 0 || i + 1 >= c.tracks.length) return;
+    final t = c.tracks[i + 1];
+    await open(cid!, t, local: ListenStore.I.fileFor(cid, t));
+  }
+
+  Future<void> previous() async {
+    final cid = collectionId;
+    final c = cid == null ? null : ListenLibrary.byId(cid);
+    final i = _index;
+    if (c == null || i <= 0) return;
+    final t = c.tracks[i - 1];
+    await open(cid!, t, local: ListenStore.I.fileFor(cid, t));
+  }
+
+  /// End of a file. At the end of the list there is nowhere to advance to, so
+  /// auto-advance stops there too instead of wrapping round to the first one.
+  Future<void> _onCompleted() async {
+    switch (endMode) {
+      case ListenEndMode.auto:
+        if (hasNext) {
+          await next();
+        } else {
+          await _park();
+        }
+      case ListenEndMode.repeatOne:
+        await _player.seek(Duration.zero);
+        await _player.play();
+      case ListenEndMode.off:
+        await _park();
+    }
+  }
+
+  Future<void> _park() async {
+    await _player.pause();
+    await _player.seek(Duration.zero);
+  }
+
+  /// The notification's buttons, laid out left to right by the system:
+  /// previous, play/pause, next, then the end-behaviour toggle. The collapsed
+  /// row keeps the first three; the toggle sits in the expanded row.
+  MediaControl get _endControl => switch (endMode) {
+        ListenEndMode.off => MediaControl.custom(
+            androidIcon: 'drawable/ic_listen_repeat_off',
+            label: 'إعادة: متوقفة',
+            name: 'endMode'),
+        ListenEndMode.auto => MediaControl.custom(
+            androidIcon: 'drawable/ic_listen_repeat',
+            label: 'إعادة: السورة التالية تلقائياً',
+            name: 'endMode'),
+        ListenEndMode.repeatOne => MediaControl.custom(
+            androidIcon: 'drawable/ic_listen_repeat_one',
+            label: 'إعادة: نفس السورة',
+            name: 'endMode'),
+      };
+
+  void _broadcast(PlaybackEvent e) => _push();
+
+  void _push() {
     final playing = _player.playing;
+    final items = <MediaControl>[];
+    final compact = <int>[];
+    if (hasPrevious) {
+      compact.add(items.length);
+      items.add(MediaControl.skipToPrevious);
+    }
+    compact.add(items.length);
+    items.add(playing ? MediaControl.pause : MediaControl.play);
+    if (hasNext) {
+      compact.add(items.length);
+      items.add(MediaControl.skipToNext);
+    }
+    items.add(_endControl);
     playbackState.add(playbackState.value.copyWith(
-      controls: [if (playing) MediaControl.pause else MediaControl.play, MediaControl.stop],
-      systemActions: const {MediaAction.seek},
-      androidCompactActionIndices: const [0, 1],
+      controls: items,
+      systemActions: const {MediaAction.seek, MediaAction.skipToNext, MediaAction.skipToPrevious},
+      androidCompactActionIndices: compact,
       processingState: switch (_player.processingState) {
         ProcessingState.idle => AudioProcessingState.idle,
         ProcessingState.loading => AudioProcessingState.loading,
@@ -100,6 +209,32 @@ class ListenAudioHandler extends BaseAudioHandler {
       bufferedPosition: _player.bufferedPosition,
       speed: _player.speed,
     ));
+  }
+
+  /// Same cycle as the button in the app's own bar, so the notification and
+  /// the screen never disagree.
+  void cycleEndMode() {
+    endMode = switch (endMode) {
+      ListenEndMode.off => ListenEndMode.auto,
+      ListenEndMode.auto => ListenEndMode.repeatOne,
+      ListenEndMode.repeatOne => ListenEndMode.off,
+    };
+    _push();
+  }
+
+  @override
+  Future<void> skipToNext() => next();
+
+  @override
+  Future<void> skipToPrevious() => previous();
+
+  @override
+  Future<void> customAction(String name, [Map<String, dynamic>? extras]) async {
+    if (name == 'endMode') {
+      cycleEndMode();
+      return;
+    }
+    return super.customAction(name, extras);
   }
 
   @override
