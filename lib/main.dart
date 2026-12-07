@@ -42,7 +42,11 @@ Future<void> main() async {
         // audio_service uses it as it is instead of making its own silent one.
         androidNotificationChannelId: Notifications.listenChannelId,
         androidNotificationChannelName: Notifications.listenChannelName,
+        // Ongoing: the media card stays put while it plays and cannot be swiped
+        // away by accident.
         androidNotificationOngoing: true,
+        // A tap on the card opens the app again instead of doing nothing.
+        androidNotificationClickStartsActivity: true,
         androidStopForegroundOnPause: true,
       ),
     );
