@@ -29,6 +29,14 @@ class ListenTrack {
   const ListenTrack(this.surah, this.name, this.note, this.url, {this.partial = false});
   String get title => partial ? 'ما تيسر من سورة $name' : 'سورة $name';
   String get id => partial ? '$surah-p' : '$surah';
+
+  /// islamweb's audio CDN answers a bare request with a redirect to an HTML
+  /// page; it serves the file only to a request coming from its own site. The
+  /// player and the downloader both send this, and if it is ever dropped the
+  /// row fails visibly instead of playing something else.
+  static const islamwebReferer = 'https://audio.islamweb.net/';
+  bool get needsReferer => url.contains('quran-fjamfcbbeybteyat.z01.azurefd.net');
+  Map<String, String>? get headers => needsReferer ? const {'Referer': islamwebReferer} : null;
 }
 
 class ListenCollection {
@@ -1049,6 +1057,99 @@ class ListenLibrary {
       ListenTrack(100, 'العاديات', 'مرتّل', 'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/100.mp3'),
     ],
   );
+  static const shaashai_islamweb = ListenCollection(
+    id: 'shaashai_islamweb',
+    sheikh: 'عبد الفتاح الشعشاعي',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجوّد ومجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/837',
+    tracks: [
+      ListenTrack(54, 'القمر', 'مجوّد', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/mojawad/054.mp3'),
+      ListenTrack(98, 'البينة', 'مجوّد', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/mojawad/098.mp3'),
+      ListenTrack(82, 'الانفطار', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/jalsah/082.mp3'),
+      ListenTrack(86, 'الطارق', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/jalsah/086.mp3'),
+      ListenTrack(90, 'البلد', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/jalsah/090.mp3'),
+      ListenTrack(91, 'الشمس', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/jalsah/091.mp3'),
+      ListenTrack(98, 'البينة', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/jalsah/098.mp3'),
+      ListenTrack(106, 'قريش', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/abdulfattah_seshaee/jalsah/106.mp3'),
+    ],
+  );
+  static const shoaisha_islamweb = ListenCollection(
+    id: 'shoaisha_islamweb',
+    sheikh: 'أبو العينين شعيشع',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/503',
+    tracks: [
+      ListenTrack(106, 'قريش', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/Aboal3enean/jalsah/106.mp3'),
+    ],
+  );
+  static const bahteemi_islamweb = ListenCollection(
+    id: 'bahteemi_islamweb',
+    sheikh: 'كامل يوسف البهتيمي',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/870',
+    tracks: [
+      ListenTrack(86, 'الطارق', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/kamel_albahteemi/jalsah/086.mp3'),
+      ListenTrack(90, 'البلد', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/kamel_albahteemi/jalsah/090.mp3'),
+    ],
+  );
+  static const sayyad_islamweb = ListenCollection(
+    id: 'sayyad_islamweb',
+    sheikh: 'شعبان الصياد',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/622',
+    tracks: [
+      ListenTrack(86, 'الطارق', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/Alsayyad/jalsah/086.mp3'),
+    ],
+  );
+  static const sayedsaeed_islamweb = ListenCollection(
+    id: 'sayedsaeed_islamweb',
+    sheikh: 'السيد سعيد',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجوّد ومجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/818',
+    tracks: [
+      ListenTrack(32, 'السجدة', 'مجوّد', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/sayed_saeed/mojawad/032.mp3'),
+      ListenTrack(66, 'التحريم', 'مجوّد', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/sayed_saeed/mojawad/066.mp3'),
+      ListenTrack(69, 'الحاقة', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/sayed_saeed/jalsah/069.mp3'),
+    ],
+  );
+  static const zamel_islamweb = ListenCollection(
+    id: 'zamel_islamweb',
+    sheikh: 'حمدي الزامل',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/815',
+    tracks: [
+      ListenTrack(4, 'النساء', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/hamdi_alzamel/jalsah/004.mp3'),
+      ListenTrack(66, 'التحريم', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/hamdi_alzamel/jalsah/066.mp3'),
+      ListenTrack(86, 'الطارق', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/hamdi_alzamel/jalsah/086.mp3'),
+      ListenTrack(87, 'الأعلى', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/hamdi_alzamel/jalsah/087.mp3'),
+    ],
+  );
+  static const shabeeb_islamweb = ListenCollection(
+    id: 'shabeeb_islamweb',
+    sheikh: 'محمد أحمد شبيب',
+    title: 'تلاوات مجوّدة',
+    subtitle: 'مجوّد ومجالس من إسلام ويب',
+    sourceLabel: 'إسلام ويب — islamweb.net',
+    sourceUrl: 'https://audio.islamweb.net/audio/quran/souras/871',
+    tracks: [
+      ListenTrack(73, 'المزمل', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/mohammed_shabeeb/jalsah/073.mp3'),
+      ListenTrack(91, 'الشمس', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/mohammed_shabeeb/jalsah/091.mp3'),
+      ListenTrack(112, 'الإخلاص', 'مجلس', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/mohammed_shabeeb/jalsah/112.mp3'),
+      ListenTrack(75, 'القيامة', 'مجوّد', 'https://quran-fjamfcbbeybteyat.z01.azurefd.net/Audio3/quran/mohammed_shabeeb/mojawad/075.mp3'),
+    ],
+  );
   /// Order is the owner's: علي جابر، then المنشاوي، then عبد الباسط and مصطفى
   /// إسماعيل, then the rest.
   static const List<ListenCollection> all = [
@@ -1061,6 +1162,13 @@ class ListenLibrary {
     tablawi_mujawwad,
     banna_mujawwad,
     refaat_murattal,
+    shaashai_islamweb,
+    bahteemi_islamweb,
+    shoaisha_islamweb,
+    sayyad_islamweb,
+    sayedsaeed_islamweb,
+    zamel_islamweb,
+    shabeeb_islamweb,
   ];
 
   static ListenCollection? byId(String id) {

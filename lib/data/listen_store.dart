@@ -54,7 +54,10 @@ class ListenStore extends ChangeNotifier {
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     var ok = false;
     try {
-      final res = await (await c.getUrl(Uri.parse(t.url))).close();
+      final req = await c.getUrl(Uri.parse(t.url));
+      final h = t.headers;
+      if (h != null) h.forEach(req.headers.set);
+      final res = await req.close();
       if (res.statusCode == 200) {
         await dest.parent.create(recursive: true);
         final tmp = File('${dest.path}.part');
