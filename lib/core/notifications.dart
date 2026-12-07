@@ -443,11 +443,40 @@ class Notifications {
         return false;
       }
       await _plugin.show(_listenStatusId, 'جاري الاستماع', text, _statusDetails);
+      lastStatusError = null;
       return true;
     } catch (e) {
       lastError = 'listen status: $e';
+      lastStatusError = '$e';
       debugPrint('listen status failed: $e');
       return false;
+    }
+  }
+
+  /// The last status-card failure in the system's own words, cleared on the next
+  /// success. The settings tile prints it verbatim, so a card that does not
+  /// appear can never be a silent no-op.
+  static String? lastStatusError;
+
+  /// What Android itself reports for the status channel: whether it exists, and
+  /// at which importance. A card that is posted but never shown usually means the
+  /// channel on the device is not the one we asked for, and this is the only way
+  /// to see that from inside the app.
+  static Future<String> statusChannelReport() async {
+    try {
+      await init();
+      final chans = await _android?.getNotificationChannels();
+      if (chans == null) return 'getNotificationChannels: null';
+      final mine = chans.where((c) => c.id == listenStatusChannelId).toList();
+      if (mine.isEmpty) {
+        final seen = chans.map((c) => '${c.id}:${c.importance.name}').join(', ');
+        return 'غير موجودة (الموجود: ${seen.isEmpty ? 'لا شيء' : seen})';
+      }
+      return 'موجودة، importance=${mine.first.importance.name}';
+    } catch (e) {
+      lastStatusError = 'channels: $e';
+      debugPrint('channel report failed: $e');
+      return 'خطأ: $e';
     }
   }
 
